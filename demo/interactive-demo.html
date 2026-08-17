@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JourneyOS — Interactive Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5F6F2;--surf:#fff;--ink:#111511;--sub:#5C665E;--line:#E4E8E1;--line2:#D3D9D1;
+--acc:#2B50E2;--acc-ink:#1D3BB0;--coral:#FF6B4A;--ok:#1F7A3D;--okbg:#E7F2EA;
+--sh-s:0 1px 2px rgba(17,21,17,.05);--sh-m:0 2px 6px rgba(17,21,17,.06),0 12px 32px rgba(17,21,17,.09);--sh-l:0 4px 12px rgba(17,21,17,.08),0 28px 64px rgba(17,21,17,.14)}
+.dark{--bg:#0D1310;--surf:#131A16;--surf2:#18211C;--ink:#EDF2EC;--sub:#8CA093;--line:#212B24;--line2:#2C3830;--acc:#5B7CFF;--amber:#FFB84D;--red:#FF5C48;--ok:#4ADE80;--sh-s:0 1px 2px rgba(0,0,0,.35);--sh-m:0 8px 28px rgba(0,0,0,.45)}
+*{box-sizing:border-box;margin:0}
+body{background:#E9EBE4;color:var(--ink);font:15.5px/1.55 "Instrument Sans",-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+.disp{font-family:"Bricolage Grotesque","Instrument Sans",sans-serif}
+.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+a{color:inherit;text-decoration:none;cursor:pointer}
+button{font-family:inherit;cursor:pointer}
+.grain{position:fixed;inset:0;pointer-events:none;opacity:.05;z-index:999;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E")}
+.wrap{max-width:1200px;margin:0 auto;padding:18px 14px 70px}
+/* demo chrome */
+.chrome{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:16px}
+.mark{width:25px;height:25px;border-radius:8px;background:#111511;display:grid;place-items:center;flex:none}
+.mode{display:flex;background:#fff;border:1px solid var(--line2);border-radius:12px;padding:4px;box-shadow:var(--sh-s)}
+.mode button{border:0;background:transparent;padding:8px 14px;border-radius:8px;font:600 12.5px "Instrument Sans";color:#3c443d}
+.mode button.on{background:#111511;color:#fff}
+.badge{font:600 9.5px "IBM Plex Mono";letter-spacing:.16em;border:1px solid #c9b28a;color:#8a5a1e;background:#FBF3E4;border-radius:999px;padding:5px 10px}
+.reset{margin-left:auto;font:600 12px "Instrument Sans";border:1px solid var(--line2);background:#fff;border-radius:9px;padding:8px 12px;color:#3c443d;box-shadow:var(--sh-s)}
+.hint{display:flex;gap:12px;align-items:center;background:#111511;color:#fff;border-radius:12px;padding:11px 15px;margin-top:12px;font-size:13px;flex-wrap:wrap}
+.hint b{color:#8FA6FF}.hint .x{margin-left:auto;background:transparent;border:1px solid #333;color:#aab3ab;border-radius:7px;padding:4px 9px;font-size:11px}
+.frame{margin-top:14px;border-radius:20px;overflow:hidden;border:1px solid var(--line2);box-shadow:var(--sh-l);background:var(--bg)}
+/* shared */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--acc);color:#fff;border:0;border-radius:12px;padding:11px 17px;font:600 14px "Instrument Sans";box-shadow:0 1px 0 rgba(255,255,255,.15) inset,0 6px 16px rgba(43,80,226,.25)}
+.btn.big{padding:14px 22px;font-size:15.5px}
+.btn.ghost{background:var(--surf);color:var(--ink);border:1px solid var(--line2);box-shadow:var(--sh-s)}
+.btn.dgh{background:transparent;color:var(--ink);border:1px solid var(--line2);box-shadow:none}
+.btn.sm{padding:7px 12px;font-size:12.5px;border-radius:9px}
+.btn:disabled{opacity:.5;cursor:default}
+.chip{display:inline-flex;align-items:center;gap:6px;font:500 11.5px "Instrument Sans";border:1px solid var(--line2);background:var(--surf);border-radius:999px;padding:5px 10px;color:var(--sub)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
+.pulse{animation:pl 1.8s ease-in-out infinite}@keyframes pl{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+.eyebrow{font:600 10.5px "IBM Plex Mono";letter-spacing:.2em;color:var(--acc)}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh-s)}
+.av{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;font:700 10px "Instrument Sans";color:#fff;flex:none}
+.kbd{font:500 10px "IBM Plex Mono";border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:var(--sub)}
+input.f,textarea.f{width:100%;border:1px solid var(--line2);border-radius:10px;padding:10px 13px;font:inherit;font-size:14px;background:var(--surf);color:var(--ink)}
+.dark input.f,.dark textarea.f{background:var(--surf2)}
+.scr{display:none}.scr.on{display:block;animation:up .3s cubic-bezier(.2,.7,.2,1)}
+@keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.scr.on{animation:none}}
+/* ticket */
+.ticket{position:relative;background:var(--surf);border:1px solid var(--line2);border-radius:16px;box-shadow:var(--sh-m);overflow:hidden}
+.ticket:before,.ticket:after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:var(--bg);border:1px solid var(--line2);top:50%;transform:translateY(-50%)}
+.ticket:before{left:-13px}.ticket:after{right:-13px}
+.perf{border-top:2px dashed var(--line2)}
+.barcode{height:32px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 5px,var(--ink) 5px 6px,transparent 6px 10px)}
+.bar{height:7px;border-radius:5px;background:#E4E8E1;overflow:hidden}.dark .bar{background:#223028}
+.bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#2B50E2,#5B7CFF)}
+/* buyer site chrome */
+.snav{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 24px;background:rgba(245,246,242,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.snav .links{display:flex;gap:18px;font:500 13px "Instrument Sans";color:var(--sub);flex-wrap:wrap}
+.snav .links a:hover{color:var(--ink)}
+.hero{padding:56px 24px 44px;text-align:center;background:radial-gradient(560px 280px at 50% -80px,rgba(43,80,226,.10),transparent 70%),var(--bg)}
+.hero h1{font:800 clamp(34px,5.6vw,62px)/1.03 "Bricolage Grotesque";letter-spacing:-.028em;max-width:760px;margin:16px auto 0}
+.hero h1 em{font-style:normal;color:var(--acc)}
+.board{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line2);background:var(--surf);border-radius:999px;padding:6px 13px 6px 8px;font:600 10.5px "IBM Plex Mono";letter-spacing:.13em;box-shadow:var(--sh-s)}
+.sect{max-width:960px;margin:0 auto;padding:40px 24px}
+.foot{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:22px 24px;border-top:1px solid var(--line);color:#8a938c;font-size:12px;background:var(--surf)}
+.bul{display:flex;gap:15px;padding:14px 0;border-bottom:1px solid var(--line)}
+.bul .n{font:600 12.5px "IBM Plex Mono";color:var(--acc);padding-top:2px}
+.bul b{display:block}.bul span{color:var(--sub);font-size:13.5px}
+.cover{border-radius:14px;padding:22px;background:linear-gradient(145deg,#16204d,#2B50E2 60%,#5B7CFF);color:#fff;box-shadow:var(--sh-m);min-height:150px;display:flex;flex-direction:column;justify-content:space-between}
+.cover .t{font:800 22px/1.05 "Bricolage Grotesque";letter-spacing:-.02em}
+.thumb{width:50px;height:64px;border-radius:8px;flex:none;background:linear-gradient(145deg,#16204d,#2B50E2)}
+.thumb.gold{background:linear-gradient(145deg,#7a4a12,#FFB84D)}
+.thumb.lock{background:repeating-linear-gradient(45deg,#E4E8E1 0 8px,#EDEFE9 8px 16px)}
+/* admin shell */
+.app{display:grid;grid-template-columns:212px 1fr;min-height:660px;background:var(--bg);color:var(--ink)}
+@media(max-width:860px){.app{grid-template-columns:58px 1fr}.side .lbl,.side .btx,.side .user div{display:none}}
+.side{background:linear-gradient(180deg,#0F1613,#0C110E);border-right:1px solid var(--line);padding:16px 10px;display:flex;flex-direction:column;gap:3px}
+.side .brand{display:flex;align-items:center;gap:9px;padding:4px 8px 14px}
+.side a.item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;color:var(--sub);font:500 13px "Instrument Sans"}
+.side a.item:hover{color:var(--ink)}
+.side a.item.on{background:#1B2620;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+.side .sep{height:1px;background:var(--line);margin:8px 6px}
+.side .user{margin-top:auto;display:flex;gap:9px;align-items:center;padding:9px;border:1px solid var(--line);border-radius:11px;background:var(--surf)}
+.side .user b{font-size:12px;display:block}.side .user span{font-size:10px;color:var(--sub)}
+.main{padding:16px 20px 28px;min-width:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:16px;flex-wrap:wrap}
+.crumb{font:600 11px "IBM Plex Mono";letter-spacing:.12em;color:var(--sub)}.crumb b{color:var(--ink)}
+.bento{display:grid;gap:11px}
+@media(min-width:900px){.bento{grid-template-columns:repeat(4,1fr)}.b2{grid-column:span 2}.b4{grid-column:1/-1}}
+.stat2{padding:14px}
+.stat2 .k{font:600 9.5px "IBM Plex Mono";letter-spacing:.15em;color:var(--sub)}
+.stat2 .v{font:700 24px "Bricolage Grotesque";margin-top:3px;display:flex;align-items:baseline;gap:8px}
+.delta{font:600 10.5px "Instrument Sans";color:var(--ok);background:rgba(74,222,128,.12);border-radius:6px;padding:2px 7px}
+.dtag{font:600 9.5px "IBM Plex Mono";letter-spacing:.1em;border-radius:6px;padding:3px 8px;white-space:nowrap}
+.dtag.blue{color:#B9C8FF;background:rgba(91,124,255,.14)}
+.dtag.green{color:#9EF0BC;background:rgba(74,222,128,.13)}
+.dtag.amber{color:#FFD9A0;background:rgba(255,184,77,.14)}
+.dtag.red{color:#FFB4AA;background:rgba(255,92,72,.14)}
+.dtag.gray{color:var(--sub);background:var(--surf2)}
+table.dk{width:100%;border-collapse:collapse;font-size:12.5px}
+table.dk th{font:600 9.5px "IBM Plex Mono";letter-spacing:.13em;color:var(--sub);text-align:left;padding:7px 9px;border-bottom:1px solid var(--line2)}
+table.dk td{padding:10px 9px;border-bottom:1px solid var(--line)}
+table.dk tr.click:hover td{background:rgba(255,255,255,.02);cursor:pointer}
+.toggle{width:36px;height:20px;border-radius:999px;background:#3a4a41;position:relative;flex:none;border:0;transition:background .2s}
+.toggle:after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
+.toggle.on{background:var(--acc)}.toggle.on:after{transform:translateX(16px)}
+.feed .row{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.feed .row:last-child{border:0}.feed time{margin-left:auto;font:500 10px "IBM Plex Mono";color:var(--sub);flex:none}
+/* PAGE BUILDER */
+.pb{display:grid;gap:12px}
+@media(min-width:960px){.pb{grid-template-columns:330px 1fr}}
+.pb-item{display:flex;align-items:center;gap:8px;border:1px solid var(--line2);border-radius:11px;padding:10px 11px;background:var(--surf2);margin-bottom:7px;cursor:pointer}
+.pb-item.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.pb-item .t{font:600 9.5px "IBM Plex Mono";letter-spacing:.12em;color:var(--sub);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pb-item.sel .t{color:var(--ink)}
+.ib{border:1px solid var(--line2);background:transparent;color:var(--sub);border-radius:7px;width:24px;height:24px;font-size:12px;line-height:1;flex:none}
+.ib:hover{color:var(--ink);border-color:var(--sub)}
+.ib:disabled{opacity:.3}
+.tone{font:600 10px "IBM Plex Mono";letter-spacing:.1em;border:1px solid var(--line2);background:transparent;color:var(--sub);border-radius:999px;padding:6px 11px}
+.tone.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.preview{background:#F5F6F2;color:#111511;border-radius:14px;border:1px solid #0a0f0c;overflow:hidden}
+.pv-sec{position:relative;padding:20px 24px;border-bottom:1px dashed #E4E8E1}
+.pv-sec:last-child{border-bottom:0}
+.builder .pv-sec:hover{outline:1.5px dashed #2B50E2;outline-offset:-4px;cursor:pointer}
+.builder .pv-sec.sel{outline:2px solid #2B50E2;outline-offset:-4px}
+.pv-lbl{position:absolute;top:6px;right:8px;font:600 8.5px "IBM Plex Mono";letter-spacing:.12em;color:#98a096;display:none}
+.builder .pv-sec .pv-lbl{display:block}
+/* funnel */
+.flow{display:flex;gap:9px;overflow-x:auto;padding-bottom:4px}
+.step{padding:14px;min-width:138px;flex:1}
+.step .n{font:700 23px "Bricolage Grotesque"}
+.aconv{align-self:center;text-align:center;font:600 10.5px "IBM Plex Mono";color:var(--sub);flex:none}
+/* drawer / modal / toast */
+.drawer{position:fixed;top:0;right:-360px;width:340px;max-width:92vw;height:100%;background:#131A16;color:#EDF2EC;border-left:1px solid #2C3830;box-shadow:-20px 0 60px rgba(0,0,0,.5);z-index:60;transition:right .25s;padding:20px;overflow:auto}
+.drawer.open{right:0}
+.modal-bg{position:fixed;inset:0;background:rgba(8,12,10,.6);backdrop-filter:blur(3px);z-index:70;display:none;place-items:center;padding:20px}
+.modal-bg.open{display:grid}
+.modal{background:#131A16;color:#EDF2EC;border:1px solid #2C3830;border-radius:16px;max-width:420px;width:100%;padding:22px;box-shadow:var(--sh-l)}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#111511;color:#fff;border-radius:11px;padding:11px 16px;font:600 13px "Instrument Sans";box-shadow:var(--sh-l);opacity:0;pointer-events:none;transition:all .25s;z-index:80;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.checkout{max-width:460px;margin:0 auto;padding:46px 20px}
+.spin{width:16px;height:16px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.gen{height:9px;border-radius:5px;background:#223028;overflow:hidden;margin-top:8px}
+.gen i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5B7CFF,#8FA6FF);transition:width .5s}
+.faded{opacity:.55}
+.output .ln{height:8px;border-radius:5px;background:#E1E5DD;margin:7px 0}
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<div class="wrap">
+
+<div class="chrome">
+  <div class="logo"><span class="mark"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><circle cx="2.5" cy="11.5" r="2" fill="#fff"/><path d="M3.8 10.2C6 7.8 8 6.2 11.4 2.9" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="11.5" cy="2.5" r="2" fill="#5B7CFF"/></svg></span>JourneyOS <span style="font-weight:500;color:#8a938c;font-size:12px">interactive demo</span></div>
+  <div class="mode" id="mode">
+    <button data-nav="buyer/landing" id="mb-buyer">🛍 Buyer site</button>
+    <button data-nav="admin/dashboard" id="mb-admin">◇ Admin app</button>
+  </div>
+  <span class="badge">SAMPLE DATA</span>
+  <button class="reset" id="resetBtn">↺ Reset demo</button>
+</div>
+<div class="hint" id="hint">
+  <span>✦ Try the wiring: <b>reorder blocks</b> in Admin → Pages and watch the buyer Sales page change · <b>toggle the upsell</b> in Funnel, then buy as a buyer · <b>lock A/B winner</b> and the sales headline switches.</span>
+  <button class="x" onclick="document.getElementById('hint').style.display='none'">Dismiss</button>
+</div>
+
+<div class="frame" id="stage">
+
+<!-- ════════════════ BUYER ════════════════ -->
+<div id="buyerwrap">
+<div class="snav">
+  <a class="logo" style="font-size:14.5px" data-nav="buyer/landing"><span class="mark" style="width:22px;height:22px"><svg width="11" height="11" viewBox="0 0 14 14" fill="none"><circle cx="2.5" cy="11.5" r="2" fill="#fff"/><path d="M3.8 10.2C6 7.8 8 6.2 11.4 2.9" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="11.5" cy="2.5" r="2" fill="#5B7CFF"/></svg></span>JourneyOS</a>
+  <div class="links"><a data-nav="buyer/sales">The playbook</a><a data-nav="buyer/newsletter">Newsletter</a><a data-nav="buyer/member">Members</a></div>
+  <button class="btn sm" data-nav="buyer/sales">Get it — €19</button>
+</div>
+
+<!-- landing -->
+<section class="scr" id="scr-buyer-landing">
+  <div class="hero">
+    <span class="board"><span class="dot pulse"></span>NOW BOARDING · JOURNEY Nº 001 — THE 48-HOUR PRODUCT</span>
+    <h1>Your first paid product is <em>one weekend away</em>.</h1>
+    <p style="max-width:520px;margin:16px auto 0;color:var(--sub);font-size:16.5px">Get the 10-Prompt Product Sprint — the exact prompts that take you from blank page to sellable outline in one sitting. Free, instant.</p>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:24px;flex-wrap:wrap;max-width:440px;margin-left:auto;margin-right:auto">
+      <input class="f" id="optEmail" placeholder="you@example.com" style="flex:1;min-width:200px">
+      <button class="btn big" onclick="optIn()">Send me the 10 prompts</button>
+    </div>
+    <div style="margin-top:12px;font:500 11.5px 'Instrument Sans';color:#8a938c">Instant delivery · Unsubscribe with one reply</div>
+    <svg viewBox="0 0 640 58" style="max-width:560px;width:100%;margin-top:38px"><line x1="24" y1="20" x2="616" y2="20" stroke="#2B50E2" stroke-width="2"/>
+      <circle cx="24" cy="20" r="7" fill="#2B50E2"/><circle cx="221" cy="20" r="5" fill="#F5F6F2" stroke="#2B50E2" stroke-width="2"/><circle cx="418" cy="20" r="5" fill="#F5F6F2" stroke="#2B50E2" stroke-width="2"/><circle cx="616" cy="20" r="5" fill="#F5F6F2" stroke="#2B50E2" stroke-width="2"/>
+      <text x="24" y="46" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#111511">IDEA</text><text x="221" y="46" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#8a938c">OUTLINE</text><text x="418" y="46" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#8a938c">PRODUCT</text><text x="616" y="46" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#8a938c">FIRST SALE</text></svg>
+    <div style="margin-top:6px" class="mono"><span style="font:600 9.5px 'IBM Plex Mono';letter-spacing:.14em;color:#8a938c">YOU ARE HERE — THE PROMPTS TAKE YOU TO STOP 2 TONIGHT</span></div>
+  </div>
+  <div class="foot"><span>© 2026 JourneyOS · Journey Nº 001</span><span style="display:flex;gap:16px"><a>Terms</a><a>Privacy</a><a>Refunds</a></span></div>
+</section>
+
+<!-- thanks -->
+<section class="scr" id="scr-buyer-thanks">
+  <div class="sect" style="max-width:620px;text-align:center;padding-top:56px">
+    <span class="eyebrow" style="color:var(--coral)">CHECK YOUR INBOX</span>
+    <h1 class="disp" style="font:800 clamp(28px,4.6vw,42px)/1.08 'Bricolage Grotesque';letter-spacing:-.02em;margin:12px 0 8px">The 10 prompts are on their way<span id="thanksTo"></span>.</h1>
+    <p style="color:var(--sub)">While they land — this journey has a second track. Share it, and the platform pays you back.</p>
+    <div class="ticket" style="margin:30px auto 0;max-width:420px;text-align:left">
+      <div style="padding:16px 20px">
+        <div style="display:flex;justify-content:space-between;font:600 9.5px 'IBM Plex Mono';letter-spacing:.16em;color:var(--sub)"><span>PASSENGER CODE</span><span style="color:var(--coral)">ADVOCATE</span></div>
+        <div class="mono" id="leadCode" style="font-size:27px;letter-spacing:.24em;font-weight:600;margin-top:5px">—</div>
+        <p style="font-size:13px;color:var(--sub);margin-top:6px">3 sign-ups through your link unlocks the <b style="color:var(--ink)">Launch Week Swipe File</b>. Counted automatically.</p>
+      </div>
+      <div class="perf"></div>
+      <div style="padding:12px 20px 16px;display:flex;gap:8px;align-items:center">
+        <span class="mono" id="leadLink" style="flex:1;font-size:11.5px;border:1px solid var(--line2);border-radius:9px;padding:9px 11px;background:var(--bg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">—</span>
+        <button class="btn sm" onclick="copyText(S.leadLink,this)">Copy</button>
+      </div>
+    </div>
+    <p style="margin-top:26px"><a data-nav="buyer/sales" style="font-weight:600;text-decoration:underline;text-underline-offset:4px">Skip ahead: see the full 48-Hour Product playbook →</a></p>
+  </div>
+</section>
+
+<!-- sales (rendered from shared blocks state) -->
+<section class="scr" id="scr-buyer-sales">
+  <div class="sect" style="max-width:720px" id="buyerSales"></div>
+  <div class="foot"><span>© 2026 JourneyOS</span><span>🔒 Secure checkout · VAT handled · 14-day refund</span></div>
+</section>
+
+<!-- checkout -->
+<section class="scr" id="scr-buyer-checkout">
+  <div class="checkout">
+    <div class="chip" style="width:100%;justify-content:center;margin-bottom:14px">🔒 Hosted checkout · <b>STRIPE — TEST MODE</b> · card never touches JourneyOS</div>
+    <div class="card" style="padding:22px;border-radius:16px;box-shadow:var(--sh-m)">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><b>The 48-Hour Product</b><span class="mono" style="font-weight:600">€19.00</span></div>
+      <div id="bumpRow" style="margin-top:12px"></div>
+      <div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
+        <label class="mono" style="font:600 9.5px 'IBM Plex Mono';letter-spacing:.15em;color:var(--sub)">CARD (TEST)</label>
+        <input class="f mono" style="margin-top:6px" value="4242 4242 4242 4242" readonly>
+        <div style="display:flex;gap:8px;margin-top:8px"><input class="f mono" value="12 / 28" readonly><input class="f mono" value="424" readonly></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:14px;font-weight:700"><span>Total</span><span class="mono" id="coTotal">€19.00</span></div>
+      <button class="btn big" style="width:100%;margin-top:12px" id="payBtn" onclick="pay()">Pay <span id="payAmt">€19.00</span></button>
+      <div style="text-align:center;margin-top:9px;font-size:11.5px;color:#8a938c">VAT invoice by payment provider · 14-day refund</div>
+    </div>
+  </div>
+</section>
+
+<!-- upsell -->
+<section class="scr" id="scr-buyer-upsell">
+  <div class="sect" style="max-width:520px;text-align:center;padding-top:60px">
+    <span class="eyebrow">WAIT — ONE TAP, NO CARD RE-ENTRY</span>
+    <h1 class="disp" style="font:800 clamp(26px,4.4vw,38px)/1.1 'Bricolage Grotesque';letter-spacing:-.02em;margin:12px 0">Owners of Nº 001 also run Nº 002.</h1>
+    <div class="card" style="padding:18px;display:flex;gap:14px;align-items:center;text-align:left;margin-top:8px">
+      <div class="thumb gold"></div>
+      <div style="flex:1"><b>Sell Your First 100 Units</b><div style="font-size:13px;color:var(--sub)">20 listing-fix prompts · normally €19</div></div>
+      <span class="mono" style="font-weight:600">€14</span>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap">
+      <button class="btn big" onclick="S.upsellTaken=true;go('buyer/success');toast('Nº 002 added — one tap, charged €14 (test)')">Add it — 1 tap</button>
+      <button class="btn big ghost" onclick="go('buyer/success')">No thanks</button>
+    </div>
+  </div>
+</section>
+
+<!-- success -->
+<section class="scr" id="scr-buyer-success">
+  <div class="sect" style="max-width:620px;text-align:center;padding-top:52px">
+    <div style="width:50px;height:50px;border-radius:50%;background:var(--okbg);color:var(--ok);display:grid;place-items:center;margin:0 auto"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h1 class="disp" style="font:800 clamp(28px,4.6vw,42px)/1.08 'Bricolage Grotesque';letter-spacing:-.02em;margin:14px 0 6px">It's yours. Go build the thing.</h1>
+    <p style="color:var(--sub)">Download below — the email copy carries lifetime updates.</p>
+    <div style="display:flex;gap:9px;justify-content:center;margin-top:16px;flex-wrap:wrap">
+      <button class="btn big" onclick="toast('Downloading The 48-Hour Product (demo)')">↓ The 48-Hour Product</button>
+      <button class="btn big ghost" id="upsellDl" style="display:none" onclick="toast('Downloading Nº 002 (demo)')">↓ Nº 002 · 100 Units</button>
+    </div>
+    <div class="ticket" style="margin:32px auto 0;max-width:420px;text-align:left">
+      <div style="padding:16px 20px">
+        <div style="display:flex;justify-content:space-between;font:600 9.5px 'IBM Plex Mono';letter-spacing:.16em;color:var(--sub)"><span>OWNER · PASSENGER CODE</span><span style="color:var(--coral)">ADVOCATE TRACK</span></div>
+        <div class="mono" id="ownCode" style="font-size:27px;letter-spacing:.24em;font-weight:600;margin-top:5px">—</div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:10px"><div class="bar" style="flex:1"><i style="width:0%"></i></div><span class="mono" style="font:600 10.5px 'IBM Plex Mono';color:var(--sub)">0 / 3 → SWIPE FILE</span></div>
+      </div>
+      <div class="perf"></div>
+      <div style="padding:12px 20px;display:flex;gap:8px;align-items:center">
+        <span class="mono" id="ownLink" style="flex:1;font-size:11.5px;border:1px solid var(--line2);border-radius:9px;padding:9px 11px;background:var(--bg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">—</span>
+        <button class="btn sm" onclick="copyText(S.ownLink,this)">Copy</button>
+      </div>
+      <div class="barcode" style="margin:4px 20px 16px"></div>
+    </div>
+    <p style="margin-top:24px"><a data-nav="buyer/member" style="font-weight:600;text-decoration:underline;text-underline-offset:4px">Enter the member area →</a></p>
+  </div>
+</section>
+
+<!-- newsletter -->
+<section class="scr" id="scr-buyer-newsletter">
+  <div class="sect" style="max-width:640px">
+    <span class="eyebrow">THE FLAGSHIP · ISSUE Nº 007 · FREE</span>
+    <h1 class="disp" style="font:800 clamp(26px,4.4vw,38px)/1.12 'Bricolage Grotesque';letter-spacing:-.02em;margin:10px 0 14px">The €19 product that outsold my €99 one</h1>
+    <p style="color:#3c443d">Counterintuitive, but the data was blunt: the cheaper product converted 4× better and referred twice as many new readers. This issue breaks down the pricing psychology, the funnel math, and the exact receipt mechanic that did the referring…</p>
+    <div class="output" style="background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px"><div class="ln" style="width:94%"></div><div class="ln" style="width:82%"></div><div class="ln" style="width:88%"></div><div class="ln" style="width:60%"></div></div>
+    <div class="card" style="margin-top:22px;padding:16px;display:flex;gap:9px;flex-wrap:wrap;align-items:center">
+      <input class="f" id="nlEmail" placeholder="you@example.com" style="flex:1;min-width:200px">
+      <button class="btn" onclick="toast('Subscribed (demo) — welcome aboard'); this.previousElementSibling.value=''">Join 1,284 builders</button>
+    </div>
+    <div class="mono" style="margin-top:14px;font:600 10.5px 'IBM Plex Mono';color:var(--sub)">FOOTER OF EVERY ISSUE → <span style="color:var(--acc-ink);background:#EAF0FF;border:1px solid #C9D6FF;border-radius:7px;padding:3px 8px">share this issue · journeyos.app/?ref=YOURCODE</span></div>
+  </div>
+</section>
+
+<!-- member -->
+<section class="scr" id="scr-buyer-member">
+  <div class="sect" style="max-width:980px" id="memberArea"></div>
+</section>
+</div>
+
+<!-- ════════════════ ADMIN ════════════════ -->
+<div id="adminwrap" class="dark" style="display:none">
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span class="mark" style="background:#1B2620"><svg width="12" height="12" viewBox="0 0 14 14" fill="none"><circle cx="2.5" cy="11.5" r="2" fill="#EDF2EC"/><path d="M3.8 10.2C6 7.8 8 6.2 11.4 2.9" stroke="#EDF2EC" stroke-width="1.8" stroke-linecap="round"/><circle cx="11.5" cy="2.5" r="2" fill="#5B7CFF"/></svg></span><b class="btx" style="font-size:14px">JourneyOS</b></div>
+    <a class="item" data-nav="admin/dashboard" data-r="dashboard"><span>◈</span><span class="lbl">Journey map</span></a>
+    <a class="item" data-nav="admin/journeys" data-r="journeys"><span>▤</span><span class="lbl">Journeys</span></a>
+    <a class="item" data-nav="admin/builder" data-r="builder"><span>✦</span><span class="lbl">AI Builder</span></a>
+    <a class="item" data-nav="admin/pages" data-r="pages"><span>❏</span><span class="lbl">Pages</span></a>
+    <a class="item" data-nav="admin/funnel" data-r="funnel"><span>▽</span><span class="lbl">Funnel</span></a>
+    <a class="item" data-nav="admin/leads" data-r="leads"><span>◉</span><span class="lbl">Audience</span></a>
+    <a class="item" data-nav="admin/automations" data-r="automations"><span>⇶</span><span class="lbl">Automations</span></a>
+    <a class="item" data-nav="admin/newsletter" data-r="newsletter"><span>✉</span><span class="lbl">Newsletter</span></a>
+    <a class="item" data-nav="admin/crosssell" data-r="crosssell"><span>⤳</span><span class="lbl">Cross-sell</span></a>
+    <a class="item" data-nav="admin/money" data-r="money"><span>◍</span><span class="lbl">Money</span></a>
+    <div class="sep"></div>
+    <a class="item" data-nav="admin/settings" data-r="settings"><span>≋</span><span class="lbl">Settings</span></a>
+    <div class="user"><span class="av" style="background:#5B7CFF">JD</span><div><b>Founder</b><span>workspace: me</span></div></div>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <span class="crumb" id="crumb">JOURNEYOS / <b>MAP</b></span>
+      <div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap">
+        <span class="chip" style="border-color:var(--line2)">Search <span class="kbd">⌘K</span></span>
+        <span class="chip" style="border-color:var(--line2)"><span class="dot pulse"></span>Auto-publish ON</span>
+        <button class="btn sm" data-nav="admin/builder">+ New journey</button>
+      </div>
+    </div>
+
+    <!-- dashboard -->
+    <section class="scr" id="scr-admin-dashboard">
+      <div class="bento">
+        <div class="card stat2"><div class="k">LEADS · 30D</div><div class="v" id="stLeads">1,284 <span class="delta">+18%</span></div><svg width="100%" height="26" viewBox="0 0 120 26" preserveAspectRatio="none"><polyline points="0,20 12,19 24,21 36,15 48,17 60,12 72,13 84,8 96,10 108,6 120,7" fill="none" stroke="#5B7CFF" stroke-width="2"/></svg></div>
+        <div class="card stat2"><div class="k">REVENUE · TEST</div><div class="v" id="stRev">€2,047 <span class="delta">+31%</span></div><svg width="100%" height="26" viewBox="0 0 120 26" preserveAspectRatio="none"><polyline points="0,22 12,21 24,18 36,19 48,14 60,15 72,11 84,12 96,7 108,8 120,4" fill="none" stroke="#4ADE80" stroke-width="2"/></svg></div>
+        <div class="card stat2"><div class="k">LEADS VIA REF</div><div class="v">31% <span class="delta">target 30</span></div><svg width="100%" height="26" viewBox="0 0 120 26" preserveAspectRatio="none"><polyline points="0,23 20,21 40,22 60,17 80,14 100,11 120,9" fill="none" stroke="#FFB84D" stroke-width="2"/></svg></div>
+        <div class="card stat2"><div class="k">LEAD → SALE</div><div class="v">7.2% <span class="delta" id="abBadge">A/B live</span></div><svg width="100%" height="26" viewBox="0 0 120 26" preserveAspectRatio="none"><polyline points="0,17 20,19 40,13 60,16 80,10 100,12 120,8" fill="none" stroke="#8FA6FF" stroke-width="2"/></svg></div>
+        <div class="card b2" style="padding:14px">
+          <div class="crumb" style="margin-bottom:4px">ROUTE MAP — CLICK A NODE</div>
+          <svg viewBox="0 0 460 180" style="width:100%">
+            <path d="M92 74 C 170 28, 290 28, 368 74" fill="none" stroke="#5B7CFF" stroke-width="2"/>
+            <path d="M96 86 C 160 144, 210 152, 222 152" fill="none" stroke="#5B7CFF" stroke-width="2" stroke-dasharray="4 5" opacity=".55"/>
+            <text x="230" y="30" text-anchor="middle" font-family="IBM Plex Mono" font-size="9.5" fill="#8CA093">J1 → J2 · 12% OF BUYERS</text>
+            <g style="cursor:pointer" data-nav="admin/pages"><circle cx="82" cy="78" r="26" fill="#18211C" stroke="#5B7CFF" stroke-width="2"/><text x="82" y="75" text-anchor="middle" font-family="IBM Plex Mono" font-weight="600" font-size="12" fill="#EDF2EC">J1</text><text x="82" y="89" text-anchor="middle" font-family="IBM Plex Mono" font-size="7.5" fill="#8CA093">AI CREATORS</text><text x="82" y="122" text-anchor="middle" font-family="IBM Plex Mono" font-size="8.5" fill="#4ADE80">● LIVE €1,240</text></g>
+            <g style="cursor:pointer" data-nav="admin/builder"><circle cx="378" cy="78" r="26" fill="#18211C" stroke="#5B7CFF" stroke-width="2"/><text x="378" y="75" text-anchor="middle" font-family="IBM Plex Mono" font-weight="600" font-size="12" fill="#EDF2EC">J2</text><text x="378" y="89" text-anchor="middle" font-family="IBM Plex Mono" font-size="7.5" fill="#8CA093">ECOM</text><text x="378" y="122" text-anchor="middle" font-family="IBM Plex Mono" font-size="8.5" fill="#FFB84D">◐ AUTO 12:04</text></g>
+            <g style="cursor:pointer" data-nav="admin/builder"><circle cx="230" cy="149" r="18" fill="none" stroke="#3a4a41" stroke-width="2" stroke-dasharray="4 4"/><text x="230" y="153" text-anchor="middle" font-family="IBM Plex Mono" font-size="9.5" fill="#8CA093">J3</text></g>
+          </svg>
+        </div>
+        <div class="card b2 feed" style="padding:14px">
+          <div class="crumb" style="margin-bottom:2px">LIVE FEED</div>
+          <div id="feed"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- journeys -->
+    <section class="scr" id="scr-admin-journeys">
+      <div class="card" style="padding:14px;overflow-x:auto">
+        <table class="dk"><tr><th>JOURNEY</th><th>TYPE</th><th>PRICE</th><th>STATUS</th><th>LEADS</th><th>SALES</th><th></th></tr>
+          <tr class="click" data-nav="admin/pages"><td><b>The 48-Hour Product</b></td><td class="mono">pdf_guide</td><td>€19</td><td><span class="dtag green">LIVE</span></td><td>842</td><td>61</td><td><span class="dtag blue">PAGES →</span></td></tr>
+          <tr class="click" data-nav="admin/builder"><td><b>Sell Your First 100 Units</b></td><td class="mono">prompt_pack</td><td>€14</td><td><span class="dtag amber">AUTO 12:04</span></td><td>—</td><td>—</td><td><span class="dtag blue">BUILDER →</span></td></tr>
+          <tr class="click" data-nav="admin/builder"><td style="color:var(--sub)">Health &amp; Fit (planned)</td><td class="mono">mini_course</td><td>—</td><td><span class="dtag gray">PLANNED</span></td><td>—</td><td>—</td><td><span class="dtag blue">GENERATE →</span></td></tr></table>
+      </div>
+    </section>
+
+    <!-- AI builder -->
+    <section class="scr" id="scr-admin-builder">
+      <div class="bento" style="grid-template-columns:1fr">
+        <div class="b4" style="display:grid;gap:11px;grid-template-columns:1fr 1.25fr">
+          <div class="card" style="padding:16px">
+            <div class="crumb">INPUT</div>
+            <label class="mono" style="display:block;margin-top:11px;font:600 9px 'IBM Plex Mono';letter-spacing:.15em;color:var(--sub)">NICHE</label>
+            <input class="f" id="genNiche" style="margin-top:6px" value="Ecommerce sellers stuck under 100 units/month">
+            <label class="mono" style="display:block;margin-top:12px;font:600 9px 'IBM Plex Mono';letter-spacing:.15em;color:var(--sub)">EXAMPLE — STRUCTURE ONLY, NEVER THEIR WORDS</label>
+            <input class="f mono" style="margin-top:6px;font-size:12.5px" value="https://example-page-you-admire.com">
+            <div style="border:1.5px dashed var(--line2);border-radius:10px;padding:14px;margin-top:8px;text-align:center;color:var(--sub);font-size:12px">or drop a screenshot</div>
+            <button class="btn" style="margin-top:12px;width:100%" id="genBtn" onclick="generate()">Generate &amp; publish</button>
+            <div class="gen"><i id="genBar"></i></div>
+            <div class="mono" id="genMsg" style="margin-top:8px;font:600 10px 'IBM Plex Mono';letter-spacing:.1em;color:var(--sub)">READY.</div>
+            <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap" id="genChecks">
+              <span class="dtag gray">BLOCKS</span><span class="dtag gray">LINKS</span><span class="dtag gray">PRICE IN BAND</span></div>
+          </div>
+          <div class="card" style="padding:16px">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+              <div class="crumb">LIVE PREVIEW · <b id="pubState" style="color:#FFD9A0">AUTO 12:04</b></div>
+              <div style="display:flex;gap:6px;align-items:center"><span class="dtag blue" id="auditTag">AUDIT #582</span><button class="btn dgh sm" onclick="rollback()">↩ Rollback</button></div>
+            </div>
+            <div id="genPreview" style="margin-top:11px;background:#F5F6F2;color:#111511;border-radius:12px;padding:16px;border:1px solid #0a0f0c">
+              <div style="font:600 9.5px 'IBM Plex Mono';letter-spacing:.16em;color:#2B50E2">PROMPT PACK · €14</div>
+              <div class="disp" style="font:800 22px/1.1 'Bricolage Grotesque';letter-spacing:-.02em;margin-top:5px">Sell Your First 100 Units</div>
+              <p style="font-size:12.5px;color:#5C665E;margin-top:5px">20 listing-fix prompts that move stuck stores. Free audit checklist gets you started tonight.</p>
+              <div style="display:flex;gap:7px;margin-top:10px"><span style="background:#2B50E2;color:#fff;border-radius:8px;padding:7px 11px;font:600 12px 'Instrument Sans'">Get the audit — free</span><span style="border:1px solid #D3D9D1;border-radius:8px;padding:7px 11px;font:600 12px 'Instrument Sans'">See the pack €14</span></div>
+            </div>
+            <div style="display:flex;gap:6px;margin-top:10px;align-items:center;flex-wrap:wrap"><span class="mono" style="font:600 9px 'IBM Plex Mono';letter-spacing:.13em;color:var(--sub)">VERSIONS</span><span id="verChips"></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE BUILDER -->
+    <section class="scr" id="scr-admin-pages">
+      <div class="pb">
+        <div>
+          <div class="card" style="padding:14px">
+            <div style="display:flex;justify-content:space-between;align-items:center"><span class="crumb">BLOCKS — J1 SALES PAGE</span><button class="btn dgh sm" onclick="addBlock()">+ Add block</button></div>
+            <div id="blockList" style="margin-top:11px"></div>
+            <div class="mono" style="font:600 9px 'IBM Plex Mono';letter-spacing:.12em;color:var(--sub)">CHANGES PUBLISH LIVE — SEE BUYER → SALES</div>
+          </div>
+          <div class="card" style="padding:14px;margin-top:11px">
+            <div class="crumb">AI REWRITE — <span id="selName">SELECT A BLOCK</span></div>
+            <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap" id="tones">
+              <button class="tone on" data-tone="punchier">PUNCHIER</button><button class="tone" data-tone="calmer">CALMER</button><button class="tone" data-tone="shorter">SHORTER</button></div>
+            <button class="btn sm" style="margin-top:11px" onclick="applyRewrite()">✦ Apply rewrite</button>
+            <div style="font-size:11px;color:var(--sub);margin-top:8px">Rewrites the selected block only. Structure never changes from a rewrite.</div>
+          </div>
+        </div>
+        <div>
+          <div class="crumb" style="margin-bottom:8px">LIVE PREVIEW — WHAT BUYERS SEE RIGHT NOW</div>
+          <div class="preview builder" id="builderPreview"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FUNNEL -->
+    <section class="scr" id="scr-admin-funnel">
+      <div class="flow">
+        <div class="card step"><div class="crumb">OPT-IN</div><div class="n">842</div><span class="dtag blue" style="display:inline-block;margin-top:5px">41% FROM ?REF</span></div>
+        <div class="aconv">38%<br>→</div>
+        <div class="card step"><div class="crumb">SALES PAGE</div><div class="n">320</div><div style="display:flex;gap:5px;margin-top:5px" id="abChips"></div></div>
+        <div class="aconv">24%<br>→</div>
+        <div class="card step"><div class="crumb">CHECKOUT</div><div class="n">77</div><span class="dtag green" style="display:inline-block;margin-top:5px" id="bumpStat">BUMP 34%</span></div>
+        <div class="aconv">79%<br>→</div>
+        <div class="card step"><div class="crumb">PAID</div><div class="n">61</div><span class="dtag green" style="display:inline-block;margin-top:5px">7.2% L→S</span></div>
+        <div class="aconv" id="upConv">28%<br>→</div>
+        <div class="card step" id="upStep"><div class="crumb">UPSELL · 1-CLICK</div><div class="n">17</div><div style="font-size:10.5px;color:var(--sub);margin-top:5px">post-purchase · no card re-entry</div></div>
+      </div>
+      <div class="bento" style="margin-top:11px">
+        <div class="card b2" style="padding:14px">
+          <div class="crumb" style="margin-bottom:8px">A/B — SALES HERO <span class="dtag amber" id="abState" style="margin-left:6px">RUNNING</span></div>
+          <table class="dk"><tr><th>VARIANT</th><th>HEADLINE</th><th>CONV</th><th></th></tr>
+            <tr><td class="mono">A</td><td id="varA">Build it Saturday. Sell it Sunday.</td><td>3.1%</td><td><span class="dtag gray" id="tagA">RUNNING</span></td></tr>
+            <tr><td class="mono">B</td><td>Your first €19 product this weekend.</td><td style="color:#FFD9A0">4.4%</td><td><button class="btn sm" id="lockB" onclick="lockWinner()">Lock winner</button></td></tr></table>
+          <div style="font-size:11px;color:var(--sub);margin-top:8px">Locking a winner republishes the buyer sales page instantly.</div>
+        </div>
+        <div class="card b2" style="padding:14px">
+          <div class="crumb" style="margin-bottom:8px">CHECKOUT EXTRAS — WIRED TO THE BUYER FLOW</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)"><div><b style="font-size:13px">Order bump</b><div style="font-size:11.5px;color:var(--sub)">Launch Email Pack · +€7 at checkout</div></div><button class="toggle on" id="tgBump" onclick="tg('bump',this)"></button></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0"><div><b style="font-size:13px">1-click upsell</b><div style="font-size:11.5px;color:var(--sub)">Journey Nº 002 · €14 · post-purchase</div></div><button class="toggle on" id="tgUpsell" onclick="tg('upsell',this)"></button></div>
+          <div style="border:1.5px dashed var(--line2);border-radius:10px;padding:10px;text-align:center;color:var(--sub);font-size:11.5px;margin-top:8px">+ Add step · delay / condition / split</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- leads -->
+    <section class="scr" id="scr-admin-leads">
+      <div class="card" style="padding:14px">
+        <div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap"><span class="crumb">AUDIENCE — 842 LEADS · 61 BUYERS</span><input class="f" id="leadSearch" placeholder="Filter by email, source, journey…" style="max-width:280px;margin-left:auto" oninput="filterLeads(this.value)"></div>
+        <div style="overflow-x:auto;margin-top:10px"><table class="dk" id="leadTable"><tr><th>EMAIL</th><th>JOURNEY</th><th>SOURCE</th><th>SEQUENCE</th><th>BOUGHT</th></tr></table></div>
+        <div class="mono" style="margin-top:10px;font:600 9px 'IBM Plex Mono';letter-spacing:.12em;color:var(--sub)">CLICK A ROW FOR THE FULL TIMELINE · EXPORT CSV IN MONEY →</div>
+      </div>
+    </section>
+
+    <!-- automations -->
+    <section class="scr" id="scr-admin-automations">
+      <div class="flow">
+        <div class="card step" style="cursor:pointer" onclick="editEmail(0,this)"><div class="crumb">D0 · WELCOME</div><b style="font-size:13px">Lead magnet + ticket</b><div class="dtag green" style="margin-top:6px;display:inline-block">LIVE</div></div>
+        <div class="aconv">→</div>
+        <div class="card step" style="cursor:pointer" onclick="editEmail(1,this)"><div class="crumb">D2 · LESSON</div><b style="font-size:13px">The niche mistake</b><div class="dtag green" style="margin-top:6px;display:inline-block">LIVE</div></div>
+        <div class="aconv">→</div>
+        <div class="card step" style="cursor:pointer" onclick="editEmail(2,this)"><div class="crumb">D4 · CLOSE</div><b style="font-size:13px">Last call — €19</b><div class="dtag green" style="margin-top:6px;display:inline-block">LIVE</div></div>
+        <div class="aconv">→</div>
+        <div class="card step" style="border-style:dashed;color:var(--sub)"><div class="crumb">+ ADD STEP</div><div style="font-size:11px;margin-top:4px">delay / condition</div></div>
+      </div>
+      <div class="card" style="padding:14px;margin-top:11px">
+        <div class="crumb">EDITOR — <span id="emTitle">D0 · WELCOME</span> <span class="dtag blue" style="margin-left:6px">AI DRAFT · EDIT FREELY</span></div>
+        <input class="f" id="emSubj" style="margin-top:10px">
+        <textarea class="f" id="emBody" rows="4" style="margin-top:8px"></textarea>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" onclick="toast('Saved & live — buyers exit on purchase automatically')">Save</button><button class="btn dgh sm" onclick="toast('Test email sent to founder@ (demo)')">Send test to me</button></div>
+      </div>
+      <div class="chip" style="margin-top:10px;border-color:var(--line2)"><span class="dot"></span>Trigger live: milestone ×3 → reward email &nbsp;·&nbsp; Trigger live: bought J1 → D7 cross-sell Nº 002</div>
+    </section>
+
+    <!-- newsletter compose -->
+    <section class="scr" id="scr-admin-newsletter">
+      <div class="bento" style="grid-template-columns:2fr 1fr">
+        <div class="card" style="padding:16px">
+          <div class="crumb">ISSUE Nº 008 · COMPOSER <span class="dtag amber" style="margin-left:6px">HOUSE VOICE v2 · AI DRAFT</span></div>
+          <input class="f" style="margin-top:10px" value="Subject: Why every buyer should be your affiliate">
+          <textarea class="f" rows="6" style="margin-top:8px">Most creators beg for shares. The smarter move is structural: put a share code on the receipt itself. Here's the math from Journey Nº 001 — 41% of new leads now arrive through owner links, at exactly €0 acquisition cost…</textarea>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" onclick="toast('Issue Nº 008 sent to 1,284 subscribers (demo)')">Send to list</button><button class="btn dgh sm" onclick="toast('Test sent to founder@ (demo)')">Send test to me</button></div>
+          <div class="mono" style="margin-top:10px;font:600 9px 'IBM Plex Mono';letter-spacing:.12em;color:var(--sub)">FOOTER SHARE LINK AUTO-APPENDED TO EVERY ISSUE</div>
+        </div>
+        <div style="display:grid;gap:11px">
+          <div class="card stat2"><div class="k">SUBSCRIBERS</div><div class="v">1,284</div></div>
+          <div class="card stat2"><div class="k">JOINED VIA SHARE LINKS</div><div class="v">31%</div></div>
+          <div class="card stat2"><div class="k">LAST ISSUE → SALES</div><div class="v">9</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- cross-sell -->
+    <section class="scr" id="scr-admin-crosssell">
+      <div id="ruleList" style="display:grid;gap:9px"></div>
+      <button class="btn dgh" style="margin-top:11px" onclick="addRule()">+ New rule · trigger → action</button>
+      <div class="chip" style="margin-top:12px;border-color:var(--line2)">Rules power the route-map percentages — every rule logs its conversions.</div>
+    </section>
+
+    <!-- money -->
+    <section class="scr" id="scr-admin-money">
+      <div class="card" style="padding:11px 14px;margin-bottom:11px;display:flex;gap:11px;align-items:center;flex-wrap:wrap;border-color:#3a4a41">
+        <span class="dtag amber" id="railTag">STRIPE · TEST MODE</span>
+        <span style="font-size:12.5px;color:var(--sub);flex:1;min-width:220px">No entity yet → recommended: <b style="color:var(--ink)">merchant of record</b> for live payments (handles cross-border VAT). Confirm with a tax professional first.</span>
+        <button class="btn dgh sm" onclick="openModal()">🔒 Go live — manual review</button>
+      </div>
+      <div class="bento">
+        <div class="card b2" style="padding:14px">
+          <div class="crumb" style="margin-bottom:8px">ADVOCATE LEADERBOARD</div>
+          <table class="dk"><tr><th></th><th>CODE</th><th>SIGN-UPS</th><th>MILESTONE</th></tr>
+            <tr><td><span class="av" style="background:#7C5CE0">MK</span></td><td class="mono">K7MPX2A</td><td>14</td><td><div style="display:flex;gap:8px;align-items:center"><div class="bar" style="width:84px"><i style="width:100%"></i></div><span class="dtag green">×3 PAID</span></div></td></tr>
+            <tr><td><span class="av" style="background:#1F7A3D">OK</span></td><td class="mono">H4TKC9M</td><td>5</td><td><div style="display:flex;gap:8px;align-items:center"><div class="bar" style="width:84px"><i style="width:100%"></i></div><span class="dtag green">×3 PAID</span></div></td></tr>
+            <tr><td><span class="av" style="background:#B3341C">PW</span></td><td class="mono">Q2WN8RD</td><td>2</td><td><div style="display:flex;gap:8px;align-items:center"><div class="bar" style="width:84px"><i style="width:66%"></i></div><span class="mono" style="font:600 10px 'IBM Plex Mono';color:var(--sub)">1 TO GO</span></div></td></tr></table>
+        </div>
+        <div class="card b2" style="padding:14px">
+          <div class="crumb" style="margin-bottom:8px">AFFILIATE LEDGER · FLAT 30% FIRST SALE</div>
+          <table class="dk"><tr><th>CODE</th><th>SALE</th><th>ACCRUED</th><th>STATUS</th></tr>
+            <tr><td class="mono">K7MPX2A</td><td>J1 · €19</td><td>€5.70</td><td><span class="dtag blue">ACCRUING</span></td></tr>
+            <tr><td class="mono">Q2WN8RD</td><td>J1 · €19</td><td>€5.70</td><td><span class="dtag blue">ACCRUING</span></td></tr>
+            <tr><td class="mono">—</td><td style="color:var(--sub)">Total owed</td><td><b>€11.40</b></td><td></td></tr></table>
+          <button class="btn sm" style="margin-top:11px" onclick="exportCSV()">↓ Export payout CSV</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- settings -->
+    <section class="scr" id="scr-admin-settings">
+      <div class="bento">
+        <div class="card b2" style="padding:16px">
+          <div class="crumb">PAYMENT RAILS</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);margin-top:6px"><div><b style="font-size:13px">Stripe · test mode</b><div style="font-size:11.5px;color:var(--sub)">Active now — safe sandbox</div></div><button class="tone on" id="railStripe" onclick="setRail('stripe')">ACTIVE</button></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0"><div><b style="font-size:13px">Merchant of record</b><div style="font-size:11.5px;color:var(--sub)">Recommended — no entity yet · handles VAT</div></div><button class="tone" id="railMor" onclick="setRail('mor')">CONNECT SANDBOX</button></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line)"><div><b style="font-size:13px;color:var(--red)">Go live</b><div style="font-size:11.5px;color:var(--sub)">Manual, human-reviewed — always</div></div><button class="btn dgh sm" onclick="openModal()">🔒 Review</button></div>
+        </div>
+        <div class="card b2" style="padding:16px">
+          <div class="crumb">BRAND &amp; DOMAIN</div>
+          <input class="f mono" style="margin-top:10px;font-size:12.5px" value="journeyos.app — all journeys, one domain" readonly>
+          <div class="crumb" style="margin-top:14px">EMAIL SENDER</div>
+          <input class="f mono" style="margin-top:8px;font-size:12.5px" value="Journey <hello@yourdomain.com> · verified ✓" readonly>
+          <div class="crumb" style="margin-top:14px">SECRETS</div>
+          <p style="font-size:12px;color:var(--sub);margin-top:6px">API keys live in the environment only — this UI never stores or displays them. Rotate immediately if one ever leaks.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- drawer / modal / toast -->
+<div class="drawer" id="drawer">
+  <div style="display:flex;justify-content:space-between;align-items:center"><span class="crumb">LEAD TIMELINE</span><button class="btn dgh sm" onclick="document.getElementById('drawer').classList.remove('open')">✕</button></div>
+  <h3 class="disp" id="dwEmail" style="font:700 18px 'Bricolage Grotesque';margin:12px 0 2px">—</h3>
+  <div class="mono" id="dwMeta" style="font:600 10px 'IBM Plex Mono';letter-spacing:.12em;color:#8CA093">—</div>
+  <div class="feed" style="margin-top:14px" id="dwFeed"></div>
+</div>
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <div class="crumb">GO LIVE — MANUAL REVIEW <span class="dtag red" style="margin-left:6px">LOCKED</span></div>
+    <div style="margin-top:14px;display:grid;gap:9px;font-size:13.5px">
+      <div>✅ &nbsp;Full journey tested twice in test mode</div>
+      <div>✅ &nbsp;Delivery + reward emails verified</div>
+      <div id="mMor">❌ &nbsp;Merchant of record connected</div>
+      <div>❌ &nbsp;Entity / tax setup confirmed with a professional</div>
+    </div>
+    <p style="font-size:12px;color:#8CA093;margin-top:12px">Real money is the one switch this platform never flips for you. This is not tax or legal advice — get the real kind before going live.</p>
+    <button class="btn" style="margin-top:14px;width:100%" onclick="document.getElementById('modalBg').classList.remove('open');toast('Staying in test mode — smart.')">Stay in test mode</button>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ─────────── STATE ─────────── */
+const DEF = () => ({
+  email:'', leadCode:'', leadLink:'', ownCode:'', ownLink:'',
+  bought:false, upsellTaken:false, bump:true, upsell:true,
+  abLocked:false, tone:'punchier', sel:2, audit:582, ver:3,
+  blocks:[
+    {id:1,type:'eyebrow',text:'PDF PLAYBOOK · 60 PAGES · LIFETIME UPDATES'},
+    {id:2,type:'hero',headline:'Build it Saturday. Sell it Sunday.',sub:'The complete playbook: pick a niche buyers already pay in, generate the product with AI, price it right, and land the first 10 sales without an audience.'},
+    {id:3,type:'route'},
+    {id:4,type:'bullets',items:[['The Niche Filter','Five questions that kill weak ideas before you waste a weekend.'],['The AI production line','Prompts for outline, draft, polish and packaging.'],['Pricing psychology','Why 19 beats 9 and 29 for a first product.'],['First-10-Sales protocol','Getting paid with zero followers.'],['The Viral Receipt','Every buyer becomes a referrer, automatically.']]},
+    {id:5,type:'proof',quote:'Followed it on a Saturday. Eleven sales by Tuesday — from an audience of 214 people.',author:'Marta K. · first launch'},
+    {id:6,type:'ticket',locked:true},
+    {id:7,type:'cta',label:'Get the playbook',price:'€19',g:'14-day refund · instant delivery'}
+  ],
+  rules:[
+    {on:true, t:'IF bought J1 → day-7 email + success slot: offer Nº 002 (€14)'},
+    {on:true, t:'IF bought J1 → newsletter segment: "shipped once"'},
+    {on:false,t:'IF bought J2 → offer Nº 003 (when live)'}
+  ],
+  emails:[
+    {t:'D0 · WELCOME',s:'Your 10 prompts (open before the weekend)',b:'Here\u2019s the 10-Prompt Product Sprint. Run prompts 1\u20133 tonight \u2014 most people have a real outline in under an hour. Your share ticket is below: 3 sign-ups unlocks the Swipe File.'},
+    {t:'D2 · LESSON',s:'The mistake that kills 90% of first products',b:'Most first products fail before they\u2019re built: the niche is one nobody pays in. Quick test \u2014 if you can\u2019t name where buyers already spend on this problem, pick a different problem.'},
+    {t:'D4 · CLOSE',s:'Weekend\u2019s coming. Ship something.',b:'You have the prompts. The only thing between you and a live product is 48 focused hours and a system. It\u2019s \u20ac19 \u2014 less than the first sale it\u2019s built to get you. Last email about it, promise.'}
+  ]
+});
+let S = DEF();
+const REWRITES = {
+  hero:{punchier:['Build it Saturday. Sell it Sunday.','48 hours from idea to income. Starting Saturday.'],
+        calmer:['A calm, complete system for your first paid product.'],
+        shorter:['Ship a paid product this weekend.']},
+  cta:{punchier:['Get the playbook'],calmer:['Start when you\u2019re ready'],shorter:['Buy — €19']},
+  proof:{punchier:['Eleven sales by Tuesday. Audience of 214. The system just works.'],calmer:['It worked for me on an ordinary weekend, with a tiny audience.'],shorter:['11 sales by Tuesday, audience of 214.']},
+  eyebrow:{punchier:['THE WEEKEND PLAYBOOK · 60 PAGES · LIFETIME UPDATES'],calmer:['A 60-PAGE GUIDE · UPDATED FOR LIFE'],shorter:['60 PAGES · €19']}
+};
+const CODES='23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+const gen=()=>Array.from({length:7},()=>CODES[Math.floor(Math.random()*CODES.length)]).join('');
+const $=id=>document.getElementById(id);
+
+/* ─────────── ROUTER ─────────── */
+function go(r){location.hash=r}
+function render(){
+  const h=(location.hash||'#buyer/landing').slice(1);
+  const [mode,page]=h.split('/');
+  $('buyerwrap').style.display=mode==='buyer'?'block':'none';
+  $('adminwrap').style.display=mode==='admin'?'block':'none';
+  $('mb-buyer').classList.toggle('on',mode==='buyer');
+  $('mb-admin').classList.toggle('on',mode==='admin');
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
+  const el=$('scr-'+mode+'-'+page)||$('scr-buyer-landing');
+  el.classList.add('on');
+  if(mode==='admin'){
+    document.querySelectorAll('.side .item').forEach(a=>a.classList.toggle('on',a.dataset.r===page));
+    $('crumb').innerHTML='JOURNEYOS / <b>'+page.toUpperCase()+'</b>';
+  }
+  if(page==='sales')renderSales($('buyerSales'),false);
+  if(page==='pages'){renderSales($('builderPreview'),true);renderBlockList()}
+  if(page==='checkout')renderCheckout();
+  if(page==='member')renderMember();
+  if(page==='funnel')renderFunnel();
+  if(page==='crosssell')renderRules();
+  if(page==='success'){$('upsellDl').style.display=S.upsellTaken?'inline-flex':'none'}
+  window.scrollTo({top:0});
+}
+window.addEventListener('hashchange',render);
+document.addEventListener('click',e=>{const n=e.target.closest('[data-nav]');if(n){e.preventDefault();go(n.dataset.nav)}});
+
+/* ─────────── SHARED PAGE RENDER (builder + buyer) ─────────── */
+function blockHTML(b){
+  if(b.type==='eyebrow')return `<div class="eyebrow" style="color:#B3341C">${b.text}</div>`;
+  if(b.type==='hero')return `<h1 class="disp" style="font:800 clamp(26px,4.8vw,44px)/1.06 'Bricolage Grotesque';letter-spacing:-.025em;margin-top:6px">${b.headline}</h1><p style="color:#5C665E;margin-top:10px;max-width:560px">${b.sub}</p>`;
+  if(b.type==='route')return `<svg viewBox="0 0 640 50" style="max-width:520px;width:100%"><line x1="20" y1="18" x2="620" y2="18" stroke="#2B50E2" stroke-width="2"/><circle cx="20" cy="18" r="6" fill="#2B50E2"/><circle cx="220" cy="18" r="6" fill="#2B50E2"/><circle cx="420" cy="18" r="5" fill="#F5F6F2" stroke="#2B50E2" stroke-width="2"/><circle cx="620" cy="18" r="5" fill="#F5F6F2" stroke="#2B50E2" stroke-width="2"/><text x="20" y="42" text-anchor="middle" font-family="IBM Plex Mono" font-size="9.5" fill="#8a938c">IDEA</text><text x="220" y="42" text-anchor="middle" font-family="IBM Plex Mono" font-size="9.5" fill="#111511">OUTLINE ← YOU</text><text x="420" y="42" text-anchor="middle" font-family="IBM Plex Mono" font-size="9.5" fill="#8a938c">PRODUCT</text><text x="620" y="42" text-anchor="middle" font-family="IBM Plex Mono" font-size="9.5" fill="#8a938c">FIRST SALE</text></svg>`;
+  if(b.type==='bullets')return b.items.map((it,i)=>`<div class="bul" style="${i===b.items.length-1?'border:0':''}"><span class="n">0${i+1}</span><div><b>${it[0]}</b><span>${it[1]}</span></div></div>`).join('');
+  if(b.type==='proof')return `<div style="display:flex;gap:12px;background:#fff;border:1px solid #E4E8E1;border-radius:13px;padding:15px"><span class="av" style="background:#7C5CE0">MK</span><div><p style="font-size:13.5px">"${b.quote}"</p><span style="font:600 11.5px 'Instrument Sans';color:#5C665E">${b.author}</span></div></div>`;
+  if(b.type==='ticket')return `<div style="display:flex;gap:12px;align-items:center;border:1.5px dashed #111511;border-radius:13px;padding:14px 16px;background:#fff"><span class="mono" style="font-weight:600;letter-spacing:.2em">●—●</span><div style="flex:1;font-size:13px"><b>Your advocate ticket ships with the product.</b><div style="color:#5C665E">3 referred sign-ups unlocks the Swipe File — counted automatically.</div></div></div>`;
+  if(b.type==='cta')return `<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><button class="btn big" data-nav="buyer/checkout">${b.label} — ${b.price}</button><span class="mono" style="font:600 10px 'IBM Plex Mono';letter-spacing:.12em;color:#8a938c">${b.g.toUpperCase()}</span></div>`;
+  if(b.type==='faq')return b.items.map(it=>`<div style="padding:10px 0;border-bottom:1px solid #E4E8E1"><b style="font-size:14px">${it[0]}</b><div style="font-size:13px;color:#5C665E;margin-top:2px">${it[1]}</div></div>`).join('');
+  return '';
+}
+const NAMES={eyebrow:'EYEBROW',hero:'HERO',route:'JOURNEY LINE',bullets:'BULLETS ×5',proof:'PROOF',ticket:'SHARE TICKET · LOCKED',cta:'CTA + GUARANTEE',faq:'FAQ'};
+function renderSales(el,builder){
+  el.innerHTML=S.blocks.map(b=>builder
+    ?`<div class="pv-sec ${S.sel===b.id?'sel':''}" onclick="selectBlock(${b.id})"><span class="pv-lbl">${NAMES[b.type]}</span>${blockHTML(b)}</div>`
+    :`<div class="pv-sec" style="border:0;padding:14px 0">${blockHTML(b)}</div>`).join('');
+}
+function renderBlockList(){
+  $('blockList').innerHTML=S.blocks.map((b,i)=>`
+    <div class="pb-item ${S.sel===b.id?'sel':''}" onclick="selectBlock(${b.id})">
+      <span class="t">${String(i+1).padStart(2,'0')} ${NAMES[b.type]}</span>
+      <button class="ib" onclick="event.stopPropagation();move(${b.id},-1)" ${i===0?'disabled':''}>↑</button>
+      <button class="ib" onclick="event.stopPropagation();move(${b.id},1)" ${i===S.blocks.length-1?'disabled':''}>↓</button>
+      <button class="ib" onclick="event.stopPropagation();del(${b.id})" ${b.locked?'disabled':''}>✕</button>
+    </div>`).join('');
+  $('selName').textContent=NAMES[(S.blocks.find(x=>x.id===S.sel)||{}).type]||'SELECT A BLOCK';
+}
+function selectBlock(id){S.sel=id;renderBlockList();renderSales($('builderPreview'),true)}
+function move(id,d){
+  const i=S.blocks.findIndex(b=>b.id===id),j=i+d;
+  if(j<0||j>=S.blocks.length)return;
+  [S.blocks[i],S.blocks[j]]=[S.blocks[j],S.blocks[i]];
+  renderBlockList();renderSales($('builderPreview'),true);
+  toast('Reordered — republished live. Check Buyer → Sales.');
+}
+function del(id){S.blocks=S.blocks.filter(b=>b.id!==id);renderBlockList();renderSales($('builderPreview'),true);toast('Block removed — republished live')}
+function addBlock(){
+  if(S.blocks.some(b=>b.type==='faq')){toast('FAQ already added (demo has one extra block type)');return}
+  S.blocks.push({id:Date.now(),type:'faq',items:[['Do I need an audience?','No — chapter 4 is the zero-follower protocol.'],['Refunds?','14 days, no questions. If you don\u2019t ship, you don\u2019t pay.']]});
+  renderBlockList();renderSales($('builderPreview'),true);toast('FAQ block added — republished live');
+}
+document.addEventListener('click',e=>{const t=e.target.closest('.tone[data-tone]');if(t){document.querySelectorAll('.tone[data-tone]').forEach(x=>x.classList.remove('on'));t.classList.add('on');S.tone=t.dataset.tone}});
+function applyRewrite(){
+  const b=S.blocks.find(x=>x.id===S.sel);
+  if(!b){toast('Select a block first');return}
+  const v=(REWRITES[b.type]||{})[S.tone];
+  if(!v){toast('No rewrite variants for '+NAMES[b.type]+' in this demo');return}
+  const pick=v[Math.floor(Math.random()*v.length)];
+  if(b.type==='hero')b.headline=pick;
+  if(b.type==='cta')b.label=pick;
+  if(b.type==='proof')b.quote=pick;
+  if(b.type==='eyebrow')b.text=pick;
+  renderSales($('builderPreview'),true);
+  toast('✦ Rewritten ('+S.tone+') — live for buyers now');
+}
+
+/* ─────────── BUYER FLOW ─────────── */
+function optIn(){
+  const e=$('optEmail').value.trim();
+  if(!e.includes('@')){toast('Enter a valid email to board');return}
+  S.email=e;S.leadCode=gen();S.leadLink='journeyos.app/?ref='+S.leadCode;
+  $('thanksTo').textContent=' to '+e.split('@')[0];
+  $('leadCode').textContent=S.leadCode;$('leadLink').textContent=S.leadLink;
+  go('buyer/thanks');toast('Welcome email sent (demo) — ticket issued');
+}
+function renderCheckout(){
+  $('bumpRow').innerHTML=S.bump?`<label style="display:flex;gap:10px;align-items:flex-start;border:1.5px dashed #C9D6FF;background:#F4F7FF;border-radius:11px;padding:11px;cursor:pointer"><input type="checkbox" id="bumpCk" onchange="coTotal()" style="margin-top:3px"><span style="font-size:13px"><b>Add the Launch Email Pack — €7</b><br><span style="color:#5C665E">5 ready-to-send launch emails. One-time offer.</span></span></label>`:'';
+  coTotal();
+}
+function coTotal(){
+  const t=19+((S.bump&&$('bumpCk')&&$('bumpCk').checked)?7:0);
+  $('coTotal').textContent='€'+t+'.00';$('payAmt').textContent='€'+t+'.00';
+}
+function pay(){
+  const b=$('payBtn');b.disabled=true;b.innerHTML='<span class="spin"></span> Processing…';
+  setTimeout(()=>{
+    S.bought=true;S.ownCode=gen();S.ownLink='journeyos.app/?ref='+S.ownCode;
+    $('ownCode').textContent=S.ownCode;$('ownLink').textContent=S.ownLink;
+    b.disabled=false;b.innerHTML='Pay <span id="payAmt">€19.00</span>';
+    go(S.upsell?'buyer/upsell':'buyer/success');
+    toast('Payment confirmed (test) — delivery email sent');
+  },1100);
+}
+function renderMember(){
+  const el=$('memberArea');
+  if(!S.bought){
+    el.innerHTML=`<div style="text-align:center;padding:48px 12px"><div class="eyebrow" style="color:#B3341C">MEMBERS ONLY</div>
+    <h1 class="disp" style="font:800 clamp(24px,4vw,36px)/1.1 'Bricolage Grotesque';margin:10px 0">Your seat is waiting.</h1>
+    <p style="color:var(--sub)">The vault and mini-apps unlock with Journey Nº 001.</p>
+    <button class="btn big" style="margin-top:16px" data-nav="buyer/sales">See the playbook — €19</button></div>`;return}
+  el.innerHTML=`
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px">
+    <b class="disp" style="font-size:17px">Member area</b>
+    <div style="display:flex;gap:8px;align-items:center"><span class="chip"><span class="dot" style="background:#FFB84D"></span>Reward: 0 / 3 referred</span><span class="av" style="background:#1F7A3D">${(S.email||'YO').slice(0,2).toUpperCase()}</span></div></div>
+  <div style="display:grid;gap:14px;grid-template-columns:1fr 1.3fr">
+    <div><b class="disp" style="font-size:15.5px">Your vault</b>
+      <div style="display:grid;gap:9px;margin-top:10px">
+        <div class="card" style="display:flex;gap:12px;align-items:center;padding:12px"><div class="thumb"></div><div style="flex:1"><b style="font-size:13.5px">The 48-Hour Product</b><div style="font-size:11.5px;color:var(--sub)">PDF · lifetime updates</div></div><button class="btn ghost sm" onclick="toast('Opening (demo)')">Open</button></div>
+        ${S.upsellTaken?`<div class="card" style="display:flex;gap:12px;align-items:center;padding:12px"><div class="thumb gold"></div><div style="flex:1"><b style="font-size:13.5px">Sell Your First 100 Units</b><div style="font-size:11.5px;color:var(--sub)">Nº 002 · unlocked via 1-tap</div></div><button class="btn ghost sm" onclick="toast('Opening (demo)')">Open</button></div>`
+        :`<div class="card" style="display:flex;gap:12px;align-items:center;padding:12px;opacity:.75"><div class="thumb lock"></div><div style="flex:1"><b style="font-size:13.5px">Sell Your First 100 Units</b><div style="font-size:11.5px;color:var(--sub)">Nº 002 · locked</div></div><button class="btn sm" onclick="toast('Cross-sell checkout (demo)')">€14</button></div>`}
+      </div></div>
+    <div><b class="disp" style="font-size:15.5px">Mini-apps</b>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px" id="appTabs">
+        <button class="tone on" onclick="appTab(this,'launch')">LAUNCH-POST GEN</button>
+        <button class="tone" onclick="appTab(this,'calc')">PROFIT CALC</button>
+        <button class="tone" onclick="appTab(this,'outline')">PRODUCT OUTLINER</button></div>
+      <div class="card" style="padding:15px;margin-top:10px" id="appBody"></div>
+    </div></div>`;
+  appRender('launch');
+}
+function appTab(btn,k){btn.parentElement.querySelectorAll('.tone').forEach(x=>x.classList.remove('on'));btn.classList.add('on');appRender(k)}
+function appRender(k){
+  const map={
+    launch:{ph:'The 48-Hour Product · €19 · for freelancers',out:'"I built and launched a paid product in one weekend. Here\u2019s the exact system —" <span style="color:#8a938c">[posts 2–7]</span>',lbl:'LAUNCH THREAD · 7 POSTS'},
+    calc:{ph:'Niche: listing fixes · price €14 · goal €500/mo',out:'<b>36 sales/month</b> hits your goal — at a 3% funnel that\u2019s <b>1,200 visits</b>. Your ref links currently supply 41% of traffic free.',lbl:'PROFIT PATH'},
+    outline:{ph:'Topic: fix stuck ecom listings with AI',out:'<b>Outline drafted:</b> 5 chapters · 20 prompts · 2 checklists — sent to the AI Builder as a draft product.',lbl:'PRODUCT OUTLINE'}
+  }[k];
+  $('appBody').innerHTML=`
+    <label class="mono" style="font:600 9px 'IBM Plex Mono';letter-spacing:.14em;color:var(--sub)">YOUR INPUT</label>
+    <div style="display:flex;gap:8px;margin-top:6px"><input class="f" value="${map.ph}" style="font-size:13px"><button class="btn sm" onclick="toast('Generated (demo) — output below')">Generate</button></div>
+    <div class="output" style="background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:13px;margin-top:11px">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="mono" style="font:600 9px 'IBM Plex Mono';letter-spacing:.14em;color:var(--sub)">${map.lbl}</span><span class="chip" style="padding:3px 8px;font-size:10px"><span class="dot" style="background:#2B50E2"></span>SHAREABLE</span></div>
+      <p style="font-size:13px;margin-top:8px">${map.out}</p>
+      <div class="ln" style="width:90%"></div><div class="ln" style="width:76%"></div>
+      <span class="mono" style="display:inline-block;font:600 11px 'IBM Plex Mono';background:#EAF0FF;border:1px solid #C9D6FF;color:#1D3BB0;border-radius:7px;padding:4px 9px;margin-top:8px">journeyos.app/?ref=${S.ownCode||'K7MPX2A'}</span>
+      <div style="font-size:11px;color:var(--sub);margin-top:5px">Your code rides in every output — that\u2019s how the reward counter moves.</div></div>
+    <button class="btn ghost sm" style="margin-top:10px" onclick="copyText('demo output + ref link',this)">Copy output</button>`;
+}
+
+/* ─────────── ADMIN INTERACTIONS ─────────── */
+function generate(){
+  const b=$('genBtn');b.disabled=true;
+  const msgs=['READING EXAMPLE STRUCTURE…','DRAFTING COPY + EMAILS…','PRICING CHECK…','RUNNING PUBLISH CHECKS…','PUBLISHING…'];
+  const chips=$('genChecks').children;[...chips].forEach(c=>c.className='dtag gray');
+  $('genPreview').classList.add('faded');
+  let i=0;$('genBar').style.width='6%';
+  const t=setInterval(()=>{
+    $('genMsg').textContent=msgs[Math.min(i,msgs.length-1)];
+    $('genBar').style.width=(12+i*22)+'%';
+    if(i>=1)chips[0].className='dtag green';
+    if(i>=2)chips[1].className='dtag green';
+    if(i>=3)chips[2].className='dtag green';
+    i++;
+    if(i>msgs.length){
+      clearInterval(t);
+      S.audit++;S.ver++;renderVers();
+      $('auditTag').textContent='AUDIT #'+S.audit;
+      $('pubState').textContent='PUBLISHED '+new Date().toTimeString().slice(0,5);
+      $('pubState').style.color='#4ADE80';
+      $('genBar').style.width='100%';$('genMsg').textContent='LIVE. ZERO MANUAL STEPS.';
+      $('genPreview').classList.remove('faded');
+      b.disabled=false;toast('Journey published — checks 3/3 · rollback ready');
+    }
+  },420);
+}
+function renderVers(){
+  $('verChips').innerHTML=`<span class="dtag blue">v${S.ver} · LIVE</span> <span class="dtag gray">v${S.ver-1}</span> <span class="dtag gray">v${S.ver-2}</span>`;
+}
+function rollback(){
+  if(S.ver<=1)return toast('Nothing earlier to roll back to');
+  S.ver--;renderVers();$('pubState').textContent='ROLLED BACK → v'+S.ver;$('pubState').style.color='#FFD9A0';
+  toast('↩ Previous version restored — audit logged');
+}
+function renderFunnel(){
+  $('tgBump').classList.toggle('on',S.bump);
+  $('tgUpsell').classList.toggle('on',S.upsell);
+  $('upStep').style.opacity=S.upsell?1:.35;$('upConv').style.opacity=S.upsell?1:.35;
+  $('bumpStat').textContent=S.bump?'BUMP 34%':'BUMP OFF';
+  $('bumpStat').className='dtag '+(S.bump?'green':'gray');
+  $('abChips').innerHTML=S.abLocked?'<span class="dtag blue">B · LOCKED WINNER</span>':'<span class="dtag blue">A · 3.1%</span><span class="dtag amber">B · 4.4%</span>';
+  $('abState').textContent=S.abLocked?'WINNER LOCKED':'RUNNING';
+  $('abState').className='dtag '+(S.abLocked?'green':'amber');
+  $('tagA').textContent=S.abLocked?'RETIRED':'RUNNING';
+  $('lockB').style.display=S.abLocked?'none':'inline-flex';
+}
+function tg(k,el){S[k]=!S[k];el.classList.toggle('on',S[k]);renderFunnel();
+  toast(k==='bump'?('Order bump '+(S.bump?'ON':'OFF')+' — buyer checkout updated'):('1-click upsell '+(S.upsell?'ON':'OFF')+' — buyer flow updated'))}
+function lockWinner(){
+  S.abLocked=true;
+  const h=S.blocks.find(b=>b.type==='hero');
+  if(h)h.headline='Your first €19 product this weekend.';
+  $('varA').style.opacity=.5;renderFunnel();
+  toast('Variant B locked — sales hero republished for buyers');
+}
+/* leads */
+const LEADS=[
+ ['ola.w@—.com','J1','ref K7MPX2A','D2 sent','—'],['marek.t@—.com','J1','direct','D4 sent','€19'],
+ ['jo.b@—.com','J1','newsletter Nº007','D0 sent','—'],['sam.p@—.com','J1','ref H4TKC9M','D2 sent','€26 +bump'],
+ ['nina.r@—.com','J1','ref K7MPX2A','D0 sent','—'],['leo.m@—.com','J1','direct','D4 sent','€33 +upsell'],
+ ['ada.k@—.com','J1','x.com/post','D2 sent','—'],['tomo.s@—.com','J1','ref Q2WN8RD','D0 sent','—']];
+function renderLeads(f=''){
+  const rows=LEADS.filter(r=>r.join(' ').toLowerCase().includes(f.toLowerCase()))
+   .map((r,i)=>`<tr class="click" onclick="openLead(${LEADS.indexOf(r)})"><td>${r[0]}</td><td class="mono">${r[1]}</td><td class="mono" style="font-size:11.5px">${r[2]}</td><td class="mono" style="font-size:11.5px">${r[3]}</td><td>${r[4]}</td></tr>`).join('');
+  $('leadTable').innerHTML='<tr><th>EMAIL</th><th>JOURNEY</th><th>SOURCE</th><th>SEQUENCE</th><th>BOUGHT</th></tr>'+(rows||'<tr><td colspan="5" style="color:var(--sub)">No leads match that filter.</td></tr>');
+}
+function filterLeads(v){renderLeads(v)}
+function openLead(i){
+  const r=LEADS[i];$('dwEmail').textContent=r[0];
+  $('dwMeta').textContent=(r[1]+' · '+r[2]).toUpperCase();
+  $('dwFeed').innerHTML=`
+   <div class="row"><span class="dtag blue">LEAD</span><span>Opted in via ${r[2]}</span><time>d0</time></div>
+   <div class="row"><span class="dtag gray">EMAIL</span><span>Welcome + ticket delivered · opened</span><time>d0</time></div>
+   <div class="row"><span class="dtag gray">EMAIL</span><span>${r[3]} · clicked sales page</span><time>d2</time></div>
+   ${r[4]!=='—'?`<div class="row"><span class="dtag green">SALE</span><span>Paid ${r[4]} · owner ticket issued</span><time>d3</time></div>`:`<div class="row"><span class="dtag amber">NEXT</span><span>D4 close email scheduled</span><time>d4</time></div>`}`;
+  $('drawer').classList.add('open');
+}
+/* automations */
+function editEmail(i,el){
+  document.querySelectorAll('#scr-admin-automations .step').forEach(s=>s.style.outline='');
+  if(el)el.style.outline='2px solid var(--acc)';
+  $('emTitle').textContent=S.emails[i].t;$('emSubj').value=S.emails[i].s;$('emBody').value=S.emails[i].b;
+  $('emSubj').oninput=e=>S.emails[i].s=e.target.value;
+  $('emBody').oninput=e=>S.emails[i].b=e.target.value;
+}
+/* rules */
+function renderRules(){
+  $('ruleList').innerHTML=S.rules.map((r,i)=>`
+   <div class="card" style="padding:12px 14px;display:flex;gap:12px;align-items:center">
+     <span class="mono" style="flex:1;font:600 10.5px 'IBM Plex Mono';letter-spacing:.08em;color:${r.on?'var(--ink)':'var(--sub)'}">${r.t}</span>
+     <span class="dtag ${r.on?'green':'gray'}">${r.on?'ON':'DRAFT'}</span>
+     <button class="toggle ${r.on?'on':''}" onclick="S.rules[${i}].on=!S.rules[${i}].on;renderRules();toast('Rule '+(S.rules[${i}].on?'activated':'paused'))"></button></div>`).join('');
+}
+function addRule(){S.rules.push({on:false,t:'IF milestone ×3 → invite to member community (draft)'});renderRules();toast('Rule drafted — flip it on when ready')}
+/* money */
+function exportCSV(){
+  const csv='code,sale,accrued_eur\nK7MPX2A,J1_19,5.70\nQ2WN8RD,J1_19,5.70\nTOTAL,,11.40\n';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='payouts-sample.csv';a.click();
+  toast('payouts-sample.csv downloaded');
+}
+function openModal(){$('mMor').innerHTML=(S.rail==='mor'?'✅':'❌')+' \u00a0Merchant of record connected';$('modalBg').classList.add('open')}
+function setRail(r){
+  S.rail=r;$('railStripe').classList.toggle('on',r==='stripe');$('railMor').classList.toggle('on',r==='mor');
+  $('railMor').textContent=r==='mor'?'SANDBOX ✓':'CONNECT SANDBOX';
+  $('railTag').textContent=r==='mor'?'MoR · SANDBOX':'STRIPE · TEST MODE';
+  toast(r==='mor'?'MoR sandbox connected (demo) — VAT handled by provider':'Stripe test mode active');
+}
+/* feed */
+function renderFeed(){
+  $('feed').innerHTML=`
+  <div class="row"><span class="dtag green">SALE</span><span>marek@— bought <b>J1</b> · €19 · via <span class="mono">K7MPX2A</span></span><time>2m</time></div>
+  <div class="row"><span class="dtag blue">AUTO</span><span><b>J2</b> auto-published · checks 3/3 · audit #${S.audit}</span><time>41m</time></div>
+  <div class="row"><span class="dtag amber">REWARD</span><span><span class="mono">H4TKC9M</span> hit ×3 — Swipe File sent</span><time>2h</time></div>
+  <div class="row"><span class="dtag blue">LEAD</span><span>ola@— joined <b>J1</b> · via newsletter Nº 007</span><time>3h</time></div>
+  <div class="row"><span class="dtag red">CHECK</span><span><b>J3</b> publish blocked — missing delivery link</span><time>1d</time></div>`;
+}
+/* utils */
+let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
+function copyText(txt,btn){
+  (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{const o=btn.textContent;btn.textContent='Copied ✓';setTimeout(()=>btn.textContent=o,1600)}).catch(()=>toast('Copy blocked by browser — select the text manually'));
+}
+$('resetBtn').onclick=()=>{S=DEF();renderVers();renderFeed();renderLeads();editEmail(0);renderFunnel();toast('Demo reset');go('buyer/landing');render()};
+S.rail='stripe';
+renderVers();renderFeed();renderLeads();editEmail(0);
+if(!location.hash)location.hash='buyer/landing';
+render();
+</script>
+</body>
+</html>

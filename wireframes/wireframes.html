@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JourneyOS — Full SaaS Wireframes v2</title>
+<style>
+:root{--paper:#f4f6f2;--ink:#141815;--route:#1c46c9;--stamp:#b3341c;--mist:#8a938c;--line:#d8ddd6;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:14.5px;line-height:1.5}
+.mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+.disp{font-family:"Bricolage Grotesque","IBM Plex Sans",sans-serif;font-weight:800}
+.wrap{max-width:1020px;margin:0 auto;padding:20px 14px 80px}
+.eyebrow{font-size:10.5px;letter-spacing:.2em;color:var(--mist)}
+h1{font-size:clamp(23px,5vw,34px);margin:6px 0 4px;line-height:1.1}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.badge{font-size:10px;letter-spacing:.14em;padding:4px 9px;border-radius:999px;border:1.5px solid var(--line);color:var(--mist)}
+.badge.red{border-color:var(--stamp);color:var(--stamp)}
+.navgrp{margin-top:16px}
+.navgrp .gl{font-size:9.5px;letter-spacing:.2em;color:var(--mist);margin:10px 0 5px}
+.navrow{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.navrow button{flex:0 0 auto;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 12px;font-size:11px;letter-spacing:.06em;cursor:pointer;font-family:inherit;white-space:nowrap}
+.navrow button.on{background:var(--route);border-color:var(--route);color:#fff;font-weight:600}
+section.screen{display:none}
+section.screen.on{display:block;animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){section.screen.on{animation:none}}
+.shead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:18px 0 12px;flex-wrap:wrap}
+.shead h2{font-size:19px;margin:0}
+.phase{font-size:10px;letter-spacing:.16em;color:var(--route)}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:14px}
+.grid{display:grid;gap:10px}
+@media(min-width:760px){.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g21{grid-template-columns:2fr 1fr}.g12{grid-template-columns:1fr 2fr}}
+.wf{border:1.5px dashed var(--mist);border-radius:8px;color:var(--mist);display:flex;align-items:center;justify-content:center;font-size:10.5px;letter-spacing:.1em;min-height:48px;text-align:center;padding:8px}
+.stat .k{font-size:9.5px;letter-spacing:.16em;color:var(--mist)}
+.stat .v{font-size:23px;font-weight:800;margin-top:2px}
+.stat .v small{font-size:11px;color:var(--mist);font-weight:400}
+.btn{display:inline-block;background:var(--route);color:#fff;border:none;border-radius:8px;padding:10px 14px;font-weight:700;font-size:13px;cursor:default;font-family:inherit}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.off{opacity:.45}
+.tag{font-size:9px;letter-spacing:.14em;padding:3px 7px;border-radius:4px;background:var(--paper);border:1px solid var(--line);color:var(--mist)}
+.tag.draft{background:#fdf3e7;border-color:#e8c9a0;color:#8a5a1e}
+.tag.live{background:#e9f2ea;border-color:#b9d4bd;color:#2e6b3a}
+.tag.slot{border-style:dashed;background:transparent}
+.tag.q{border-color:var(--stamp);color:var(--stamp)}
+input.wfi,textarea.wfi{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:9px 11px;font:inherit;background:var(--paper);color:var(--ink)}
+.note{border:1.5px dashed var(--ink);border-radius:10px;padding:11px 14px;margin-top:12px;background:var(--card);font-size:12.5px}
+.note .t{font-size:9.5px;letter-spacing:.2em;color:var(--stamp)}
+.note ul{margin:6px 0 0;padding-left:16px}.note li{margin:3px 0}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{font-size:9.5px;letter-spacing:.14em;color:var(--mist);text-align:left;font-weight:500;padding:6px 7px;border-bottom:1.5px solid var(--line)}
+td{padding:7px;border-bottom:1px solid var(--line)}
+.block{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.block .bt{font-size:10px;letter-spacing:.14em;color:var(--mist)}
+.block .tools{font-size:10.5px;color:var(--route);white-space:nowrap}
+.hl{background:#eef1ff;border:1px solid #c9d2f5;border-radius:6px;padding:2px 6px}
+.arrow{color:var(--mist);align-self:center;font-size:12px}
+.flowrow{display:flex;gap:8px;align-items:stretch;overflow-x:auto}
+.flowrow .card{flex:1;min-width:110px}
+.ticket{border:1.5px dashed var(--ink);border-radius:10px;padding:12px;background:var(--card)}
+footer{margin-top:36px;font-size:10.5px;color:var(--mist);letter-spacing:.1em}
+.svcbox{border:1.5px solid var(--ink);border-radius:8px;padding:8px 10px;font-size:11px;background:var(--card)}
+.svcline{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow mono">JOURNEYOS · FULL SAAS WIREFRAMES v2.1 · 22 SCREENS · 2026-08-14</div>
+  <h1 class="disp">Front of house, back of house, and the machine room.</h1>
+  <div class="badges mono">
+    <span class="badge red">SAMPLE DATA — TARGETS, NOT RESULTS</span>
+    <span class="badge">UI CONTRACT FOR GSD</span>
+    <span class="badge q" style="border-color:var(--stamp);color:var(--stamp)">BOARD ADJOURNED — ONLY Q2 &amp; Q7 STILL OPEN (FREE TEXT)</span>
+  </div>
+</header>
+
+<div class="navgrp mono" id="tabs">
+  <div class="gl">VISITOR — FRONT END (WHAT BUYERS SEE)</div>
+  <div class="navrow">
+    <button data-s="f1" class="on">F1 LANDING</button><button data-s="f2">F2 SALES</button><button data-s="f3">F3 THANKS</button><button data-s="f4">F4 CHECKOUT</button><button data-s="f5">F5 SUCCESS</button><button data-s="f6">F6 NEWSLETTER</button><button data-s="f7">F7 MEMBER AREA</button>
+  </div>
+  <div class="gl">OPERATOR — BACK END APP (WHAT YOU SEE)</div>
+  <div class="navrow">
+    <button data-s="b1">B1 MAP</button><button data-s="b2">B2 JOURNEYS</button><button data-s="b3">B3 AI BUILDER</button><button data-s="b4">B4 PAGE BLOCKS</button><button data-s="b5">B5 FUNNEL</button><button data-s="b6">B6 LEADS+SALES</button><button data-s="b7">B7 AUTOMATIONS</button><button data-s="b8">B8 REFERRALS</button><button data-s="b9">B9 NEWSLETTER</button><button data-s="b10">B10 CROSS-SELL</button><button data-s="b11">B11 SETTINGS</button>
+  </div>
+  <div class="gl">SELL ACCESS — FUTURE SAAS (PHASE 9)</div>
+  <div class="navrow">
+    <button data-s="s1">S1 SAAS HOME</button><button data-s="s2">S2 ONBOARDING</button><button data-s="s3">S3 PLANS+TEAM</button>
+  </div>
+  <div class="gl">SYSTEM — TRUE BACKEND</div>
+  <div class="navrow"><button data-s="x1">X1 ARCHITECTURE</button></div>
+</div>
+
+<!-- ═══ F1 LANDING ═══ -->
+<section class="screen on" id="f1">
+  <div class="shead"><h2 class="disp">F1 · Landing — the opt-in</h2><span class="phase mono">LIVE IN V1 CODE</span></div>
+  <div class="card">
+    <div class="mono" style="font-size:9.5px;color:var(--stamp);letter-spacing:.16em">FREE CHECKLIST · 10 PROMPTS · 5 MIN READ</div>
+    <h3 class="disp" style="font-size:26px;margin:8px 0 4px">Your first paid product is one weekend away.</h3>
+    <p style="color:var(--mist);max-width:520px;margin:4px 0 12px">Subhead sells the lead magnet, not the product. <span class="tag q mono">Q2: BUYER WORDING</span></p>
+    <div style="display:flex;gap:8px;max-width:440px"><input class="wfi" value="you@example.com" readonly><span class="btn">Send me the 10 prompts</span></div>
+    <div class="wf" style="margin-top:14px;max-width:560px">JOURNEY LINE · IDEA → OUTLINE → PRODUCT → FIRST SALE (YOU ARE HERE)</div>
+  </div>
+  <div class="note"><div class="t mono">NOTES</div><ul><li>?ref=CODE lands here; middleware stores 30-day attribution cookie (live).</li><li>Every journey gets one of these, rendered from blocks after P3.</li></ul></div>
+</section>
+
+<!-- ═══ F2 SALES ═══ -->
+<section class="screen" id="f2">
+  <div class="shead"><h2 class="disp">F2 · Sales page</h2><span class="phase mono">LIVE · BLOCKS IN P3</span></div>
+  <div class="card">
+    <h3 class="disp" style="font-size:24px;margin:0">Build it Saturday. Sell it Sunday.</h3>
+    <div class="grid" style="gap:6px;margin-top:10px">
+      <div class="block"><span class="bt mono">01–05 · NUMBERED BENEFIT BULLETS</span><span class="tools mono">BLOCK</span></div>
+      <div class="block"><span class="bt mono">PROOF / TESTIMONIALS (EMPTY STATE: "ADD FIRST WIN")</span><span class="tools mono">BLOCK</span></div>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center;margin-top:12px;flex-wrap:wrap">
+      <span class="btn">Get the playbook — €19</span>
+      <span class="mono" style="font-size:10px;color:var(--mist)">14-DAY REFUND · <span class="tag q mono">Q4: PRICE BAND €9–19</span></span>
+    </div>
+  </div>
+  <div class="note"><div class="t mono">NOTES</div><ul><li>Order bump, 1-click upsell and A/B variants ship in P4 as core (Q15 ✔) — upsell renders post-purchase, one tap, no card re-entry.</li></ul></div>
+</section>
+
+<!-- ═══ F3 THANKS ═══ -->
+<section class="screen" id="f3">
+  <div class="shead"><h2 class="disp">F3 · Thanks — lead becomes advocate</h2><span class="phase mono">LIVE</span></div>
+  <div class="grid g2">
+    <div class="card"><div class="mono" style="font-size:9.5px;color:var(--stamp);letter-spacing:.16em">CHECK YOUR INBOX</div>
+      <h3 style="margin:6px 0">The 10 prompts are on their way.</h3>
+      <div class="wf">JOURNEY LINE · LEAD → READER → OWNER → ADVOCATE</div></div>
+    <div class="ticket"><div style="display:flex;justify-content:space-between" class="mono"><span style="font-size:9px;color:var(--mist);letter-spacing:.16em">PASSENGER CODE</span><span style="font-size:9px;color:var(--stamp);letter-spacing:.16em">ADVOCATE</span></div>
+      <div class="mono" style="font-size:22px;letter-spacing:.22em;margin:4px 0">K7MPX2A</div>
+      <p style="font-size:12.5px;margin:4px 0 8px">3 sign-ups unlocks the Swipe File — tracked automatically. <span class="tag q mono">Q10/Q11: LOOPS+REWARD</span></p>
+      <div style="display:flex;gap:6px"><input class="wfi" value="journeyos.app/?ref=K7MPX2A" readonly><span class="btn" style="font-size:12px">Copy</span></div></div>
+  </div>
+  <div class="note"><div class="t mono">NOTES</div><ul><li>Ticket block is non-removable on this page (R8) — virality is structural.</li></ul></div>
+</section>
+
+<!-- ═══ F4 CHECKOUT ═══ -->
+<section class="screen" id="f4">
+  <div class="shead"><h2 class="disp">F4 · Checkout — hosted handoff</h2><span class="phase mono">LIVE (STRIPE TEST) · MoR IN P8</span></div>
+  <div class="grid g21">
+    <div class="card"><div class="wf" style="min-height:170px">HOSTED CHECKOUT (STRIPE NOW · MERCHANT OF RECORD IN P8)<br>CARD FIELDS NEVER TOUCH OUR SERVERS — PROVIDER HANDLES PCI + VAT INVOICE</div></div>
+    <div class="grid" style="gap:10px">
+      <div class="card"><div class="mono" style="font-size:9.5px;color:var(--mist);letter-spacing:.14em">ORDER</div><div style="font-weight:700;margin-top:2px">The 48-Hour Product</div><div class="mono" style="font-size:12px">€19.00 · VAT BY PROVIDER</div></div>
+      <div class="block"><span class="bt mono">ORDER BUMP · + LAUNCH EMAIL PACK €7 — ONE TAP</span><span class="tools"><span class="tag live mono">DAY ONE (Q15 ✔)</span></span></div>
+    </div>
+  </div>
+  <div class="note"><div class="t mono">NOTES</div><ul><li>metadata carries {journey, ref} for attribution; webhook fulfills (live).</li><li><span class="tag q mono">Q17: RAILS</span> — recommended MoR while no entity exists; live switch is manual (R17).</li></ul></div>
+</section>
+
+<!-- ═══ F5 SUCCESS ═══ -->
+<section class="screen" id="f5">
+  <div class="shead"><h2 class="disp">F5 · Success — owner's stamp + cross-sell</h2><span class="phase mono">LIVE · CROSS-SELL SLOT P7</span></div>
+  <div class="grid g2">
+    <div class="card"><div class="mono" style="font-size:9.5px;color:var(--stamp);letter-spacing:.16em">PAYMENT CONFIRMED</div>
+      <h3 style="margin:6px 0">It's yours. Go build the thing.</h3>
+      <span class="btn">Download The 48-Hour Product</span>
+      <div class="wf" style="margin-top:10px">CROSS-SELL SLOT (P7): "OWNERS OF J1 ALSO RUN J2 — €14" <span class="mono">Q-NEW</span></div></div>
+    <div class="ticket"><div class="mono" style="font-size:9px;color:var(--stamp);letter-spacing:.16em">OWNER · ADVOCATE TRACK</div>
+      <div class="mono" style="font-size:22px;letter-spacing:.22em;margin:4px 0">Q2WN8RD</div>
+      <p style="font-size:12.5px;margin:0">Every buyer becomes an affiliate automatically — flat % ledger from P8. <span class="tag q mono">Q19</span></p></div>
+  </div>
+</section>
+
+<!-- ═══ F6 NEWSLETTER ═══ -->
+<section class="screen" id="f6">
+  <div class="shead"><h2 class="disp">F6 · Newsletter issue — public archive</h2><span class="phase mono">PHASE 5</span></div>
+  <div class="grid g21">
+    <div class="card"><div class="mono" style="font-size:9.5px;color:var(--mist);letter-spacing:.14em">ISSUE Nº 007 · THE FLAGSHIP <span class="tag q mono">Q5/Q6: FREE TOF · ONE FLAGSHIP</span></div>
+      <h3 style="margin:6px 0">The €19 product that outsold my €99 one</h3>
+      <div class="wf" style="min-height:110px">ISSUE BODY · AI-DRAFTED IN HOUSE VOICE, FOUNDER-EDITED <span class="mono">Q7: VOICE SAMPLES?</span></div>
+      <p class="mono" style="font-size:11.5px;margin:8px 0 0">FOOTER: <span class="hl">share this issue → journeyos.app/?ref=YOURCODE</span> (R12)</p></div>
+    <div class="card"><div class="mono" style="font-size:9.5px;color:var(--mist);letter-spacing:.14em">SUBSCRIBE</div>
+      <input class="wfi" style="margin-top:6px" value="you@example.com" readonly>
+      <span class="btn" style="margin-top:8px;width:100%;text-align:center">Join 1,284 builders</span></div>
+  </div>
+</section>
+
+<!-- ═══ F7 MEMBER ═══ -->
+<section class="screen" id="f7">
+  <div class="shead"><h2 class="disp">F7 · Member area — vault + mini-apps</h2><span class="phase mono">PHASE 6</span></div>
+  <div class="grid g12">
+    <div class="grid" style="gap:10px">
+      <div class="card"><div class="mono" style="font-size:9.5px;color:var(--mist);letter-spacing:.14em">SIGN IN</div>
+        <input class="wfi" style="margin-top:6px" value="magic link to your purchase email" readonly>
+        <span class="btn ghost" style="margin-top:8px">Email me a sign-in link</span></div>
+      <div class="card"><div class="mono" style="font-size:9.5px;color:var(--mist);letter-spacing:.14em">VAULT <span class="tag q mono">Q8: CONTENTS</span></div>
+        <div class="grid" style="gap:6px;margin-top:8px">
+          <div class="block"><span class="bt mono">48-HOUR PRODUCT · PDF</span><span class="tools mono">OPEN</span></div>
+          <div class="block"><span class="bt mono">SWIPE FILE · BONUS</span><span class="tools mono">OPEN</span></div>
+          <div class="block" style="opacity:.55"><span class="bt mono">🔒 J2 · CROSS-SELL €14</span><span class="tools mono">UNLOCK</span></div>
+        </div></div>
+    </div>
+    <div class="card"><div style="display:flex;justify-content:space-between"><span class="mono" style="font-size:9.5px;color:var(--mist);letter-spacing:.14em">MINI-APPS ×3 (Q9 ✔) · SHOWING: LAUNCH-POST GENERATOR</span><span class="tag mono" style="border-color:var(--route);color:var(--route)">SHAREABLE OUTPUT</span></div>
+      <input class="wfi" style="margin-top:8px" value="My product: The 48-Hour Product, €19, for freelancers" readonly>
+      <div class="card" style="margin-top:8px;background:var(--paper)"><p style="font-size:12.5px;margin:0 0 6px">"I built and launched a paid product in one weekend…" <span class="mono" style="color:var(--mist)">[7-post thread]</span></p>
+        <p class="mono" style="font-size:11.5px;margin:0"><span class="hl">journeyos.app/?ref=K7MPX2A</span> ← baked into every output (R10)</p></div>
+      <span class="btn" style="margin-top:10px;font-size:12px">Copy thread</span>
+      <div class="wf" style="margin-top:8px">+ NICHE PROFIT CALCULATOR · + AI PRODUCT OUTLINER — SAME REF-LINKED OUTPUT PATTERN (P6)</div></div>
+  </div>
+  <div class="note"><div class="t mono">NOTES</div><ul><li>Under-500 cold start lives here: members publish useful artifacts that carry their link. Community/cohorts stay out until retention data demands them.</li></ul></div>
+</section>
+
+<!-- ═══ B1 MAP ═══ -->
+<section class="screen" id="b1">
+  <div class="shead"><h2 class="disp">B1 · Journey map — operator home</h2><span class="phase mono">PHASE 7</span></div>
+  <div class="grid g3">
+    <div class="card stat"><div class="k mono">LEADS</div><div class="v">1,284</div></div>
+    <div class="card stat"><div class="k mono">REVENUE (TEST)</div><div class="v">€2,047</div></div>
+    <div class="card stat"><div class="k mono">LEADS VIA REF</div><div class="v">31% <small>target ≥30%</small></div></div>
+  </div>
+  <div class="card" style="margin-top:10px">
+    <svg viewBox="0 0 900 260" style="width:100%" role="img" aria-label="Journeys and cross-sell routes">
+      <path d="M180 80 C 330 30, 570 30, 720 80" fill="none" stroke="#1c46c9" stroke-width="2"/>
+      <path d="M180 100 C 300 190, 420 208, 450 210" fill="none" stroke="#1c46c9" stroke-width="2"/>
+      <path d="M720 100 C 620 190, 500 208, 470 210" fill="none" stroke="#8a938c" stroke-width="2" stroke-dasharray="5 5"/>
+      <text x="450" y="38" text-anchor="middle" font-family="monospace" font-size="12" fill="#1c46c9">J1→J2 · 12% of buyers</text>
+      <text x="250" y="172" text-anchor="middle" font-family="monospace" font-size="12" fill="#1c46c9">J1→J3 · 8%</text>
+      <g><circle cx="150" cy="90" r="42" fill="#fff" stroke="#1c46c9" stroke-width="2.5"/><text x="150" y="86" text-anchor="middle" font-family="monospace" font-size="12" font-weight="bold">J1</text><text x="150" y="102" text-anchor="middle" font-family="monospace" font-size="8.5" fill="#8a938c">AI CREATORS</text><text x="150" y="152" text-anchor="middle" font-family="monospace" font-size="10" fill="#2e6b3a">● LIVE €1,240</text></g>
+      <g><circle cx="750" cy="90" r="42" fill="#fff" stroke="#1c46c9" stroke-width="2.5"/><text x="750" y="86" text-anchor="middle" font-family="monospace" font-size="12" font-weight="bold">J2</text><text x="750" y="102" text-anchor="middle" font-family="monospace" font-size="8.5" fill="#8a938c">ECOMMERCE</text><text x="750" y="152" text-anchor="middle" font-family="monospace" font-size="10" fill="#8a5a1e">◐ DRAFT</text></g>
+      <g><circle cx="460" cy="212" r="42" fill="#f4f6f2" stroke="#8a938c" stroke-width="2" stroke-dasharray="4 4"/><text x="460" y="208" text-anchor="middle" font-family="monospace" font-size="12" font-weight="bold" fill="#8a938c">J3</text><text x="460" y="224" text-anchor="middle" font-family="monospace" font-size="8.5" fill="#8a938c">HEALTH &amp; FIT</text></g>
+    </svg>
+  </div>
+</section>
+
+<!-- ═══ B2 JOURNEYS ═══ -->
+<section class="screen" id="b2">
+  <div class="shead"><h2 class="disp">B2 · Journeys — list &amp; lifecycle</h2><span class="phase mono">PHASE 1</span></div>
+  <div class="card" style="overflow-x:auto">
+    <table><tr><th>JOURNEY</th><th>TYPE</th><th>PRICE</th><th>STATUS</th><th>LEADS</th><th>SALES</th><th></th></tr>
+      <tr><td>The 48-Hour Product</td><td class="mono">pdf_guide</td><td>€19</td><td><span class="tag live mono">LIVE</span></td><td>842</td><td>61</td><td class="mono" style="color:var(--route)">OPEN · PAGES · FUNNEL</td></tr>
+      <tr><td>Sell Your First 100 Units</td><td class="mono">prompt_pack</td><td>€14</td><td><span class="tag draft mono">DRAFT</span></td><td>—</td><td>—</td><td class="mono" style="color:var(--route)">REVIEW · PUBLISH</td></tr>
+      <tr><td style="color:var(--mist)">Health &amp; Fit (planned)</td><td class="mono">mini_course</td><td>—</td><td><span class="tag slot mono">PLANNED</span></td><td>—</td><td>—</td><td class="mono" style="color:var(--route)">GENERATE</td></tr>
+    </table>
+    <div class="wf" style="margin-top:10px">+ NEW JOURNEY → B3 AI BUILDER</div>
+  </div>
+  <div class="note"><div class="t mono">NOTES</div><ul><li>Lifecycle: draft → published → archived. Unpublish never deletes data. All rows carry workspace (R18).</li></ul></div>
+</section>
+
+<!-- ═══ B3 AI BUILDER ═══ -->
+<section class="screen" id="b3">
+  <div class="shead"><h2 class="disp">B3 · AI builder — journey from an example</h2><span class="phase mono">PHASE 2 · R3 R4 R7</span></div>
+  <div class="grid g2">
+    <div class="card"><div class="mono" style="font-size:9.5px;letter-spacing:.16em;color:var(--mist)">NICHE</div>
+      <input class="wfi" style="margin-top:6px" value="Ecommerce sellers stuck under 100 units/month" readonly>
+      <div class="mono" style="font-size:9.5px;letter-spacing:.16em;color:var(--mist);margin-top:12px">EXAMPLE (OPTIONAL) <span class="tag q mono">Q13: URL + SCREENSHOT</span></div>
+      <input class="wfi" style="margin-top:6px" value="https://example-page-you-admire.com/sales" readonly>
+      <div class="wf" style="margin-top:6px">OR DROP SCREENSHOT · STRUCTURE COPIED, WORDS NEVER (R7)</div>
+      <span class="btn" style="margin-top:12px">Generate journey draft</span></div>
+    <div class="card"><span class="tag live mono">AUTO-PUBLISH — CHECKS PASSED · ROLLBACK READY (Q3 ✔ SHIPS FULLY)</span>
+      <div class="grid" style="gap:6px;margin-top:10px">
+        <div class="block"><span class="bt mono">LANDING + SALES COPY</span><span class="tools mono">EDIT · AI</span></div>
+        <div class="block"><span class="bt mono">EMAILS D0/D2/D4</span><span class="tools mono">EDIT · AI</span></div>
+        <div class="block"><span class="bt mono">PRICE SUGGESTION · €14</span><span class="tools mono">EDIT</span></div>
+        <div class="block"><span class="bt mono">VIRAL REWARD IDEA</span><span class="tools mono">EDIT</span></div>
+        <div class="block"><span class="bt mono">PRODUCT OUTLINE → PDF (R4)</span><span class="tools mono">GENERATE</span></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px"><span class="btn">Live — view journey</span><span class="btn ghost">Rollback</span><span class="btn ghost">Regenerate</span></div></div>
+  </div>
+</section>
+
+<!-- ═══ B4 BLOCKS ═══ -->
+<section class="screen" id="b4">
+  <div class="shead"><h2 class="disp">B4 · Page editor — blocks + AI rewrite</h2><span class="phase mono">PHASE 3 · R5</span></div>
+  <div class="grid g21">
+    <div class="grid" style="gap:6px">
+      <div class="block"><span class="bt mono">01 HERO</span><span class="tools mono">↑ ↓ ✎ AI</span></div>
+      <div class="block"><span class="bt mono">02 JOURNEY LINE</span><span class="tools mono">↑ ↓ ✎ AI</span></div>
+      <div class="block"><span class="bt mono">03 BULLETS ×5</span><span class="tools mono">↑ ↓ ✎ AI</span></div>
+      <div class="block" style="border-color:var(--route)"><span class="bt mono" style="color:var(--route)">04 SHARE TICKET — LOCKED IN (R8)</span><span class="tools mono">—</span></div>
+      <div class="block"><span class="bt mono">05 CTA + GUARANTEE</span><span class="tools mono">↑ ↓ ✎ AI</span></div>
+      <div class="wf">+ ADD BLOCK · FAQ · VIDEO · COUNTDOWN <span class="mono">Q14: BLOCKS, NOT DRAG-DROP</span></div>
+    </div>
+    <div class="card"><div class="mono" style="font-size:9.5px;letter-spacing:.16em;color:var(--mist)">AI REWRITE — BLOCK 03</div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px"><span class="tag mono">PUNCHIER</span><span class="tag mono">CALMER</span><span class="tag mono">MORE PROOF</span><span class="tag mono">SHORTER</span></div>
+      <div class="wf" style="margin-top:8px;min-height:70px">REWRITES THIS BLOCK ONLY — STRUCTURE NEVER CHANGES</div>
+      <span class="btn" style="margin-top:8px;font-size:12px">Apply</span></div>
+  </div>
+</section>
+
+<!-- ═══ B5 FUNNEL ═══ -->
+<section class="screen" id="b5">
+  <div class="shead"><h2 class="disp">B5 · Funnel — measured steps</h2><span class="phase mono">PHASE 4 · R6</span></div>
+  <div class="card">
+    <div class="flowrow">
+      <div class="card" style="border-color:var(--route)"><div class="mono" style="font-size:9px;color:var(--mist)">OPT-IN</div><div style="font-weight:800;font-size:20px">842</div><div class="mono" style="font-size:10px;color:var(--route)">41% FROM ?REF</div></div>
+      <span class="arrow mono">→38%</span>
+      <div class="card"><div class="mono" style="font-size:9px;color:var(--mist)">SALES</div><div style="font-weight:800;font-size:20px">320</div></div>
+      <span class="arrow mono">→24%</span>
+      <div class="card"><div class="mono" style="font-size:9px;color:var(--mist)">CHECKOUT</div><div style="font-weight:800;font-size:20px">77</div></div>
+      <span class="arrow mono">→79%</span>
+      <div class="card"><div class="mono" style="font-size:9px;color:var(--mist)">PAID</div><div style="font-weight:800;font-size:20px">61</div><div class="mono" style="font-size:10px;color:#2e6b3a">7.2% L→S</div></div>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><span class="tag live mono">ORDER BUMP — DAY ONE</span><span class="tag live mono">1-CLICK UPSELL — DAY ONE</span><span class="tag live mono">A/B TESTING — DAY ONE</span><span class="tag mono">Q15 ✔ ALL THREE</span></div>
+  </div>
+</section>
+
+<!-- ═══ B6 LEADS+SALES ═══ -->
+<section class="screen" id="b6">
+  <div class="shead"><h2 class="disp">B6 · Leads &amp; sales — the CRM</h2><span class="phase mono">V1 BASIC · P4 EVENTS</span></div>
+  <div class="grid g21">
+    <div class="card" style="overflow-x:auto">
+      <table><tr><th>EMAIL</th><th>JOURNEY</th><th>SOURCE</th><th>SEQ</th><th>BOUGHT</th></tr>
+        <tr><td>ola@—.com</td><td class="mono">J1</td><td class="mono">ref K7MPX2A</td><td class="mono">D2 ✓</td><td>—</td></tr>
+        <tr><td>marek@—.com</td><td class="mono">J1</td><td class="mono">direct</td><td class="mono">D4 ✓</td><td>€19</td></tr>
+        <tr><td>jo@—.com</td><td class="mono">J1</td><td class="mono">newsletter</td><td class="mono">D0</td><td>—</td></tr>
+      </table>
+      <div class="wf" style="margin-top:8px">FILTERS · SEARCH · EXPORT CSV</div></div>
+    <div class="card"><div class="mono" style="font-size:9.5px;letter-spacing:.16em;color:var(--mist)">LEAD DETAIL — DRAWER</div>
+      <div style="font-weight:700;margin-top:4px">ola@—.com</div>
+      <div class="wf" style="margin-top:8px;min-height:96px">TIMELINE · OPT-IN → EMAILS → PAGE VIEWS → (PURCHASE)<br>+ HER SHARE CODE &amp; REFERRALS</div></div>
+  </div>
+  <div class="note"><div class="t mono">NOTES</div><ul><li>Emails shown masked here; real app shows full — data stays in your Supabase, exports are founder-only.</li></ul></div>
+</section>
+
+<!-- ═══ B7 AUTOMATIONS ═══ -->
+<section class="screen" id="b7">
+  <div class="shead"><h2 class="disp">B7 · Automations — the sequence editor</h2><span class="phase mono">V1 FIXED · EDITABLE IN P2</span></div>
+  <div class="card">
+    <div class="flowrow">
+      <div class="card"><div class="mono" style="font-size:9px;color:var(--mist)">D0 · WELCOME</div><div style="font-size:12.5px;font-weight:600">Lead magnet + ticket</div><span class="tools mono" style="font-size:10px;color:var(--route)">EDIT · AI</span></div>
+      <span class="arrow mono">→</span>
+      <div class="card"><div class="mono" style="font-size:9px;color:var(--mist)">D2 · LESSON</div><div style="font-size:12.5px;font-weight:600">Niche mistake</div><span class="tools mono" style="font-size:10px;color:var(--route)">EDIT · AI</span></div>
+      <span class="arrow mono">→</span>
+      <div class="card"><div class="mono" style="font-size:9px;color:var(--mist)">D4 · CLOSE</div><div style="font-size:12.5px;font-weight:600">Last call €19</div><span class="tools mono" style="font-size:10px;color:var(--route)">EDIT · AI</span></div>
+      <span class="arrow mono">→</span>
+      <div class="card" style="border-style:dashed"><div class="mono" style="font-size:9px;color:var(--mist)">+ ADD STEP</div><div class="mono" style="font-size:10px;color:var(--mist)">DELAY / CONDITION</div></div>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><span class="tag live mono">TRIGGER: MILESTONE ×3 → REWARD EMAIL (LIVE)</span><span class="tag slot mono">TRIGGER: BOUGHT J1 → D7 CROSS-SELL (P7)</span></div>
+  </div>
+  <div class="note"><div class="t mono">NOTES</div><ul><li>Buyers exit the sequence automatically (already true in V1 cron). Sends skip anyone who purchased.</li></ul></div>
+</section>
+
+<!-- ═══ B8 REFERRALS ═══ -->
+<section class="screen" id="b8">
+  <div class="shead"><h2 class="disp">B8 · Referrals &amp; affiliates</h2><span class="phase mono">MILESTONES LIVE · LEDGER P8</span></div>
+  <div class="grid g2">
+    <div class="card" style="overflow-x:auto"><div class="mono" style="font-size:9.5px;letter-spacing:.16em;color:var(--mist)">LEADERBOARD <span class="tag q mono">Q10/Q11</span></div>
+      <table style="margin-top:6px"><tr><th>CODE</th><th>SIGN-UPS</th><th>MILESTONE</th></tr>
+        <tr><td class="mono">K7MPX2A</td><td>14</td><td><span class="tag live mono">×3 PAID AUTO</span></td></tr>
+        <tr><td class="mono">H4TKC9M</td><td>5</td><td><span class="tag live mono">×3 PAID AUTO</span></td></tr>
+        <tr><td class="mono">Q2WN8RD</td><td>2</td><td class="mono">1 TO GO</td></tr></table>
+      <div class="wf" style="margin-top:8px">CONFIG · THRESHOLD [3] · REWARD [SWIPE FILE]</div></div>
+    <div class="card" style="overflow-x:auto"><div class="mono" style="font-size:9.5px;letter-spacing:.16em;color:var(--mist)">CASH LEDGER · FLAT 30% SAMPLE <span class="tag q mono">Q19: %?</span></div>
+      <table style="margin-top:6px"><tr><th>CODE</th><th>SALE</th><th>ACCRUED</th></tr>
+        <tr><td class="mono">K7MPX2A</td><td>€19</td><td>€5.70</td></tr>
+        <tr><td class="mono">Q2WN8RD</td><td>€19</td><td>€5.70</td></tr></table>
+      <span class="btn ghost off" style="margin-top:8px;font-size:12px">Export payout CSV — P8</span></div>
+  </div>
+</section>
+
+<!-- ═══ B9 NEWSLETTER OPS ═══ -->
+<section class="screen" id="b9">
+  <div class="shead"><h2 class="disp">B9 · Newsletter — composer &amp; growth</h2><span class="phase mono">PHASE 5 · R12</span></div>
+  <div class="grid g21">
+    <div class="card"><input class="wfi" value="Subject: The €19 product that outsold my €99 one" readonly>
+      <div style="display:flex;gap:5px;margin-top:6px"><span class="tag mono">HOUSE VOICE v2 <span style="color:var(--stamp)">Q7</span></span><span class="tag draft mono">AI DRAFT — EDIT BEFORE SEND</span></div>
+      <div class="wf" style="margin-top:6px;min-height:100px">BODY EDITOR · FOOTER SHARE LINK AUTO-APPENDED</div>
+      <div style="display:flex;gap:8px;margin-top:8px"><span class="btn">Send to list</span><span class="btn ghost">Test to me</span></div></div>
+    <div class="grid" style="gap:10px">
+      <div class="card stat"><div class="k mono">SUBSCRIBERS</div><div class="v">1,284</div></div>
+      <div class="card stat"><div class="k mono">VIA SHARE LINKS</div><div class="v">31%</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ B10 CROSS-SELL ═══ -->
+<section class="screen" id="b10">
+  <div class="shead"><h2 class="disp">B10 · Cross-sell rules — the compounding engine</h2><span class="phase mono">PHASE 7 · R11</span></div>
+  <div class="grid" style="gap:8px">
+    <div class="block"><span class="bt mono">IF BOUGHT J1 → DAY 7 EMAIL + SUCCESS SLOT: OFFER J2 (€14)</span><span class="tools mono"><span class="tag live mono">ON</span></span></div>
+    <div class="block"><span class="bt mono">IF BOUGHT J1 → NEWSLETTER SEGMENT: "SHIPPED ONCE"</span><span class="tools mono"><span class="tag live mono">ON</span></span></div>
+    <div class="block" style="opacity:.6"><span class="bt mono">IF BOUGHT J2 → OFFER J3 (WHEN LIVE)</span><span class="tools mono"><span class="tag slot mono">DRAFT</span></span></div>
+    <div class="wf">+ NEW RULE · TRIGGER (BOUGHT / MILESTONE / SUBSCRIBED) → ACTION (EMAIL / SLOT / SEGMENT)</div>
+  </div>
+  <div class="note"><div class="t mono">NOTES</div><ul><li>Rules power the B1 map's route percentages. Every rule logs its conversions.</li></ul></div>
+</section>
+
+<!-- ═══ B11 SETTINGS ═══ -->
+<section class="screen" id="b11">
+  <div class="shead"><h2 class="disp">B11 · Settings</h2><span class="phase mono">GROWS BY PHASE</span></div>
+  <div class="grid g2">
+    <div class="card"><div class="mono" style="font-size:9.5px;letter-spacing:.16em;color:var(--mist)">BRAND &amp; DOMAIN <span class="tag q mono">Q16: ONE BRAND</span></div>
+      <input class="wfi" style="margin-top:6px" value="journeyos.app — all journeys under one domain" readonly>
+      <div class="wf" style="margin-top:6px">LOGO · COLORS · FONTS (TOKENS)</div></div>
+    <div class="card"><div class="mono" style="font-size:9.5px;letter-spacing:.16em;color:var(--mist)">PAYMENT RAILS <span class="tag q mono">Q17</span></div>
+      <div class="grid" style="gap:6px;margin-top:8px">
+        <div class="block"><span class="bt mono">STRIPE · TEST MODE</span><span class="tools"><span class="tag live mono">ACTIVE</span></span></div>
+        <div class="block"><span class="bt mono">MERCHANT OF RECORD (RECOMMENDED, NO ENTITY YET)</span><span class="tools"><span class="tag slot mono">P8</span></span></div>
+        <div class="block" style="border-color:var(--stamp)"><span class="bt mono" style="color:var(--stamp)">GO LIVE — MANUAL, HUMAN-REVIEWED (R17)</span><span class="tools mono">🔒</span></div>
+      </div></div>
+    <div class="card"><div class="mono" style="font-size:9.5px;letter-spacing:.16em;color:var(--mist)">EMAIL SENDER</div>
+      <input class="wfi" style="margin-top:6px" value="Journey <hello@yourdomain.com> · domain verified" readonly></div>
+    <div class="card"><div class="mono" style="font-size:9.5px;letter-spacing:.16em;color:var(--mist)">SECRETS</div>
+      <p style="font-size:12.5px;margin:6px 0 0">API keys live in the environment only — this UI never stores or displays them. Rotate immediately if one ever leaks.</p></div>
+  </div>
+</section>
+
+<!-- ═══ S1 SAAS HOME ═══ -->
+<section class="screen" id="s1">
+  <div class="shead"><h2 class="disp">S1 · SaaS homepage — selling access</h2><span class="phase mono">PHASE 9</span></div>
+  <div class="card">
+    <div class="mono" style="font-size:9.5px;color:var(--stamp);letter-spacing:.16em">FOR SOLO OPERATORS</div>
+    <h3 class="disp" style="font-size:26px;margin:6px 0">Launch product journeys that sell each other.</h3>
+    <p style="color:var(--mist);max-width:560px">AI builds the product, the pages, the emails. Every buyer becomes a referrer. Your first journey is live in one session.</p>
+    <div style="display:flex;gap:8px;margin-top:8px"><span class="btn">Start free → onboarding</span><span class="btn ghost">See a live journey</span></div>
+    <div class="grid g3" style="margin-top:14px">
+      <div class="wf">FEATURE · AI JOURNEY BUILDER</div><div class="wf">FEATURE · BUILT-IN VIRAL LOOPS</div><div class="wf">FEATURE · PAYMENTS + AFFILIATES</div>
+    </div>
+  </div>
+  <div class="note"><div class="t mono">NOTES</div><ul><li>The founder's own live journeys are the proof section — build in public becomes the demo.</li></ul></div>
+</section>
+
+<!-- ═══ S2 ONBOARDING ═══ -->
+<section class="screen" id="s2">
+  <div class="shead"><h2 class="disp">S2 · Operator onboarding — 10 minutes to journey #1</h2><span class="phase mono">PHASE 9</span></div>
+  <div class="card">
+    <div class="mono" style="font-size:10px;letter-spacing:.14em;color:var(--route)">STEP 1 NICHE → STEP 2 AI GENERATES → STEP 3 CONNECT PAYMENTS</div>
+    <div class="grid g3" style="margin-top:10px">
+      <div class="card" style="border-color:var(--route)"><div class="mono" style="font-size:9px;color:var(--mist)">1 · NICHE</div><input class="wfi" style="margin-top:6px" value="Who do you help, with what?" readonly></div>
+      <div class="card"><div class="mono" style="font-size:9px;color:var(--mist)">2 · GENERATE</div><div class="wf" style="margin-top:6px">DRAFT JOURNEY · APPROVE GATE</div></div>
+      <div class="card"><div class="mono" style="font-size:9px;color:var(--mist)">3 · PAYMENTS</div><div class="wf" style="margin-top:6px">CONNECT MoR / STRIPE · TEST FIRST</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ S3 PLANS ═══ -->
+<section class="screen" id="s3">
+  <div class="shead"><h2 class="disp">S3 · Plans, billing &amp; workspace</h2><span class="phase mono">PHASE 9 · R18</span></div>
+  <div class="grid g2">
+    <div class="card"><div class="mono" style="font-size:9.5px;letter-spacing:.16em;color:var(--mist)">PLANS · SAMPLE STRUCTURE, PRICING TBD</div>
+      <div class="grid g2" style="margin-top:8px">
+        <div class="card"><div style="font-weight:800">SOLO</div><div class="mono" style="font-size:11px;color:var(--mist)">1 WORKSPACE · 3 JOURNEYS</div></div>
+        <div class="card" style="border-color:var(--route)"><div style="font-weight:800">OPERATOR</div><div class="mono" style="font-size:11px;color:var(--mist)">UNLIMITED JOURNEYS · CUSTOM DOMAIN</div></div>
+      </div></div>
+    <div class="card"><div class="mono" style="font-size:9.5px;letter-spacing:.16em;color:var(--mist)">WORKSPACE</div>
+      <div class="grid" style="gap:6px;margin-top:8px">
+        <div class="block"><span class="bt mono">WORKSPACE: ME (FOUNDER)</span><span class="tools mono">SWITCH</span></div>
+        <div class="wf">TENANT ISOLATION TESTED: TWO WORKSPACES CANNOT SEE EACH OTHER (P9 DONE-MEANS)</div>
+      </div></div>
+  </div>
+</section>
+
+<!-- ═══ X1 ARCHITECTURE ═══ -->
+<section class="screen" id="x1">
+  <div class="shead"><h2 class="disp">X1 · Architecture — the true backend</h2><span class="phase mono">ALL PHASES</span></div>
+  <div class="grid g2">
+    <div class="card"><div class="mono" style="font-size:9.5px;letter-spacing:.16em;color:var(--mist)">SERVICES</div>
+      <div class="svcline"><span class="svcbox mono">BROWSER</span><span class="arrow">→</span><span class="svcbox mono" style="border-color:var(--route)">NEXT.JS 14 · PAGES + /api ROUTES · VERCEL</span></div>
+      <div class="svcline"><span class="arrow" style="margin-left:40px">↳</span><span class="svcbox mono">SUPABASE (POSTGRES, RLS ON, SERVICE-ROLE SERVER-ONLY)</span></div>
+      <div class="svcline"><span class="arrow" style="margin-left:40px">↳</span><span class="svcbox mono">STRIPE TEST → MoR (P8) · WEBHOOK FULFILLMENT</span></div>
+      <div class="svcline"><span class="arrow" style="margin-left:40px">↳</span><span class="svcbox mono">RESEND · TRANSACTIONAL + BROADCAST (P5)</span></div>
+      <div class="svcline"><span class="arrow" style="margin-left:40px">↳</span><span class="svcbox mono">ANTHROPIC API · GENERATION, DRAFT-ONLY (P2+)</span></div>
+      <div class="svcline"><span class="arrow" style="margin-left:40px">↳</span><span class="svcbox mono">VERCEL CRON · DAILY SEQUENCES + MILESTONES</span></div>
+      <p class="mono" style="font-size:10.5px;color:var(--mist);margin:8px 0 0">SECRETS: ENV ONLY · CARD DATA: NEVER TOUCHES OUR SERVERS (HOSTED CHECKOUT)</p></div>
+    <div class="card"><div class="mono" style="font-size:9.5px;letter-spacing:.16em;color:var(--mist)">DATA MODEL · EVERY TABLE CARRIES workspace (R18)</div>
+      <div class="grid g2" style="gap:6px;margin-top:8px">
+        <div class="svcbox mono">leads ✔<br><span style="color:var(--mist)">email, journey, ref_used, own_code, seq stamps</span></div>
+        <div class="svcbox mono">purchases ✔<br><span style="color:var(--mist)">email, amount, ref_used, own_code, session</span></div>
+        <div class="svcbox mono">rewards ✔<br><span style="color:var(--mist)">ref_code, milestone, sent_at</span></div>
+        <div class="svcbox mono">journeys P1<br><span style="color:var(--mist)">slug, type, config, status</span></div>
+        <div class="svcbox mono">blocks P3<br><span style="color:var(--mist)">journey, page, order, type, content</span></div>
+        <div class="svcbox mono">events P4<br><span style="color:var(--mist)">append-only funnel steps</span></div>
+        <div class="svcbox mono">subscribers+issues P5</div>
+        <div class="svcbox mono">members+apps P6</div>
+        <div class="svcbox mono">rules P7 · ledger P8</div>
+        <div class="svcbox mono">workspaces P9</div>
+      </div>
+      <div class="mono" style="font-size:10px;color:var(--mist);margin-top:8px">API: /api/lead ✔ · /checkout ✔ · /stripe/webhook ✔ · /cron/emails ✔ · /generate P2 · /blocks P3 · /events P4 · /broadcast P5 · /member P6 · /rules P7 · /payouts P8</div></div>
+  </div>
+  <div class="note"><div class="t mono">NOTES</div><ul><li>✔ = shipped in V1 code. Everything else maps 1:1 to ROADMAP phases — GSD verifies against this screen.</li></ul></div>
+</section>
+
+<footer class="mono">JOURNEYOS v2.1 · 22 SCREENS · BOARD ADJOURNED (Q2 &amp; Q7 OPEN) · docs/ROADMAP.md FOR PHASE ORDER</footer>
+</div>
+
+<script>
+document.getElementById('tabs').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('#tabs button').forEach(function(x){x.classList.remove('on')});
+  document.querySelectorAll('section.screen').forEach(function(s){s.classList.remove('on')});
+  b.classList.add('on');
+  document.getElementById(b.getAttribute('data-s')).classList.add('on');
+});
+</script>
+</body>
+</html>
